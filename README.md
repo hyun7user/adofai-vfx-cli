@@ -1,4 +1,6 @@
-# adofai-vfx
+# adofai-vfx (beta)
+
+> ⚠️ **베타(0.1.0-beta.1)입니다.** 기능과 명령 인자가 예고 없이 바뀔 수 있고, 게임·PACL2 업데이트로 모드가 동작하지 않을 수 있습니다. 작업할 레벨은 꼭 복사본으로 쓰세요. 문제는 Issues로 알려 주세요. / **Beta** — commands and options may change without notice; always work on a copy of your level.
 
 얼불춤(A Dance of Fire and Ice) `.adofai` 레벨의 이펙트·장식을 명령줄에서 고치는 도구 `vfx`와, 실행 중인 게임 편집기·PACL2 타임라인에 붙는 UMM 모드 `VfxBridge`입니다.
 

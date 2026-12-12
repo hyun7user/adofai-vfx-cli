@@ -2,7 +2,7 @@
   "Id": "VfxBridge",
   "DisplayName": "VfxBridge (vfx tools <-> editor + PACL2 timeline: reload, seek, capture, video render)",
   "Author": "adofai-vfx-public contributors",
-  "Version": "1.2.0",
+  "Version": "0.1.0",
   "AssemblyName": "VfxBridge.dll",
   "EntryMethod": "VfxBridge.Main.Load",
   "LoadAfter": ["PACL2"]
