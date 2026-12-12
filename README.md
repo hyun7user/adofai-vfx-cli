@@ -1,10 +1,10 @@
 # adofai-vfx (beta)
 
-> ⚠️ **베타(0.1.0-beta.1)입니다.** 기능과 명령 인자가 예고 없이 바뀔 수 있고, 게임·PACL2 업데이트로 모드가 동작하지 않을 수 있습니다. 작업할 레벨은 꼭 복사본으로 쓰세요. 문제는 Issues로 알려 주세요. / **Beta** — commands and options may change without notice; always work on a copy of your level.
+> ⚠️ **베타(0.1.0-beta.2)입니다.** CLI·모드·MCP 서버·스킬 모두 기능과 인자, 도구 이름이 예고 없이 바뀔 수 있고, 게임·PACL2 업데이트로 모드가 동작하지 않을 수 있습니다. MCP 서버와 스킬은 이번 판에 처음 들어간 베타라 더 거칠 수 있습니다. 작업할 레벨은 꼭 복사본으로 쓰세요. 문제는 Issues로 알려 주세요. / **Beta** — the CLI, mod, MCP server and skills may change without notice (the MCP server and skills are new in this release); always work on a copy of your level.
 
-얼불춤(A Dance of Fire and Ice) `.adofai` 레벨의 이펙트·장식을 명령줄에서 고치는 도구 `vfx`와, 실행 중인 게임 편집기·PACL2 타임라인에 붙는 UMM 모드 `VfxBridge`입니다.
+얼불춤(A Dance of Fire and Ice) `.adofai` 레벨의 이펙트·장식을 명령줄에서 고치는 도구 `vfx`, 실행 중인 게임 편집기·PACL2 타임라인에 붙는 UMM 모드 `VfxBridge`, 그리고 AI 에이전트(Claude Code 등)가 이 둘을 쓰게 해 주는 MCP 서버와 스킬 2개입니다.
 
-> **English summary.** `vfx` is a dependency-free Node.js CLI for editing effects and decorations in A Dance of Fire and Ice (`.adofai`) levels: inspect events by beat, add/set/move/remove events and macros, batch edits with validation, backups and undo history, draw decoration PNGs from code, analyse the song, and check a level before release. `VfxBridge` is a Unity Mod Manager mod that exposes a local HTTP API (127.0.0.1 + token) to open/reload levels in the game editor, seek the PACL2 timeline, take real in-game screenshots and render video. Game files, UMM, PACL2 and JALib are **not** included — install them yourself. Unofficial; not affiliated with 7th Beat Games. Levels made with this tool may need an AI-use disclosure under the 7th Beat Games UGC rules (see below). **AI use: Major** — most of the code and docs were written with an AI coding agent (Claude Code) under human direction and review. License: MIT.
+> **English summary.** `vfx` is a dependency-free Node.js CLI for editing effects and decorations in A Dance of Fire and Ice (`.adofai`) levels: inspect events by beat, add/set/move/remove events and macros, batch edits with validation, backups and undo history, draw decoration PNGs from code, analyse the song, and check a level before release. `VfxBridge` is a Unity Mod Manager mod that exposes a local HTTP API (127.0.0.1 + token) to open/reload levels in the game editor, seek the PACL2 timeline, take real in-game screenshots and render video. An MCP server (`editor/mcp/server.mjs`, stdio, no npm packages) exposes the CLI and the mod as tools for AI agents, and two Claude Code skills (`skills/adofai-effects` — a light edition: manual edits, technique recipes and decorations only; `skills/adofai-direct`) describe how to apply effects and how to run a whole-map, step-by-step, human-reviewed workflow (beta). Game files, UMM, PACL2 and JALib are **not** included — install them yourself. Unofficial; not affiliated with 7th Beat Games. Levels made with this tool may need an AI-use disclosure under the 7th Beat Games UGC rules (see below). **AI use: Major** — most of the code and docs were written with an AI coding agent (Claude Code) under human direction and review. License: MIT.
 
 이 프로젝트는 7th Beat Games와 관계가 없는 비공식 도구입니다.
 
@@ -18,10 +18,13 @@
 |---|---|
 | `editor/cli/` | `vfx` 명령줄 도구(`cli/vfx.ts`가 입구) |
 | `editor/src/core/`, `editor/src/io/` | 레벨 읽기·쓰기, 박·시간 계산, 검증, 매크로, 상태 계산 등 CLI가 쓰는 코어 |
-| `editor/src/data/` | 이벤트 필드 사전, PACL2 이벤트 사전, 룩·강도·강조 도구가 쓰는 **집계 통계**(맵 이름·제작자·원문 없음) |
+| `editor/src/data/` | 이벤트 필드 사전, PACL2 이벤트 사전(직접 쓴 라벨) |
 | `editor/tests/` | 테스트(원본 맵 없이 돌아감) |
 | `gen/` | 테스트용 시험 레벨 `out/vfx16/`(직접 만든 레벨·그림·소리)과 그 원본 `storyboard.json` |
 | `probe/VfxBridge/` | 게임 연결 UMM 모드(C#). 자세한 것은 [probe/VfxBridge/README.md](probe/VfxBridge/README.md) |
+| `editor/mcp/` | MCP 서버 `adofai-vfx`(베타): `vfx_*`·`audio_*`·`pacl2_*` 도구는 CLI를, `game_*` 도구는 VfxBridge 모드를 부름 |
+| `skills/adofai-effects/` | 스킬(베타, **가벼운 판: 수동·기법·장식**): 사람 말을 듣고 그 부분만 고치는 법, 카메라·장식·타일 기법 레시피, 장식 그림 만들기, 장면(사물·이야기) 연출 절차 |
+| `skills/adofai-direct/` | 스킬(베타): 맵 전체 연출을 단계별로(복사 → 구간 → 자연어 설계 → 초안 → 합체 → 다듬기), 단계마다 사람 승인 |
 
 ## 설치
 
@@ -39,6 +42,45 @@ node cli/vfx.ts help
 **모드(선택)** — 게임 화면 확인이 필요할 때만
 - 얼불춤(Steam), Unity Mod Manager, **PACL2**, **JALib**을 각자의 배포처에서 따로 설치합니다. 이 저장소에는 이들의 파일이 없고, 앞으로도 넣지 않습니다.
 - 빌드와 설치 방법은 [probe/VfxBridge/README.md](probe/VfxBridge/README.md)에 있습니다.
+
+**MCP 서버(선택, 베타)** — Claude Code 같은 AI 에이전트에서 쓸 때
+- 따로 설치할 패키지는 없습니다(Node.js만). 서버는 이 저장소의 CLI를 그대로 부르므로 저장 전 검증·백업·편집 기록이 똑같이 걸립니다.
+- 프로젝트 폴더의 `.mcp.json` 예시(경로는 이 저장소를 받은 곳으로 바꾸세요):
+
+```json
+{
+  "mcpServers": {
+    "adofai-vfx": {
+      "command": "node",
+      "args": ["C:/path/to/adofai-vfx-cli/editor/mcp/server.mjs"],
+      "env": {
+        "VFX_GAME_DIR": "C:/Program Files (x86)/Steam/steamapps/common/A Dance of Fire and Ice"
+      }
+    }
+  }
+}
+```
+
+- 환경 변수(모두 선택):
+  - `VFX_GAME_DIR`: 게임 폴더. 기본은 Steam 기본 폴더이고, 다른 Steam 라이브러리에 깔았으면 꼭 줍니다(`game_*` 도구가 `Mods/VfxBridge/bridge.json`을 여기서 찾습니다).
+  - `VFX_FFMPEG`: ffmpeg.exe 경로(`game_render`·`game_compare_clips`·곡 분석). 없으면 PATH와 Shotcut 설치 폴더에서 찾습니다.
+- `game_*` 도구는 게임이 켜져 있고 UMM에서 PACL2와 VfxBridge가 켜져 있어야 동작합니다. 나머지 도구는 게임 없이 됩니다.
+- 이 공개판 MCP 서버에는 원 개발 환경에 있던 맵 분석 DB 질의(`vfx_db_query`), 룩·강조 생성(`vfx_looks`, `vfx_accents`; DB 통계에 기댐), 웹 미리보기 도구(`render_*`, `game_compare`)가 없습니다. CLI의 `vfx db`·`vfx looks`·`vfx accents`도 "공개판에 없음"을 알리고 끝납니다.
+- `node tools/build.mjs`로 `dist/`를 만들어 두면 서버가 빌드본을 쓰고, 고친 뒤 다시 빌드하면 다음 호출부터 새 코드를 씁니다. `dist/`가 없으면 `cli/vfx.ts`를 바로 씁니다.
+
+**스킬(선택, 베타)** — Claude Code
+- `skills/adofai-effects`와 `skills/adofai-direct` 폴더를 Claude Code 스킬 폴더에 복사하거나 링크합니다. 프로젝트에만 쓰려면 그 프로젝트의 `.claude/skills/`, 모든 프로젝트에서 쓰려면 `~/.claude/skills/`입니다.
+
+```powershell
+# 예: 작업 프로젝트 폴더에서, 저장소를 C:\path\to\adofai-vfx-cli 에 받았을 때(링크라 저장소를 갱신하면 스킬도 갱신됨)
+New-Item -ItemType Directory -Force .claude\skills
+New-Item -ItemType Junction -Path .claude\skills\adofai-effects -Target C:\path\to\adofai-vfx-cli\skills\adofai-effects
+New-Item -ItemType Junction -Path .claude\skills\adofai-direct -Target C:\path\to\adofai-vfx-cli\skills\adofai-direct
+```
+
+- 스킬은 위 MCP 서버(`adofai-vfx`)의 도구를 쓴다고 가정합니다. MCP 서버를 먼저 연결하세요.
+- 이펙트 스킬은 **가벼운 판**입니다. 원 개발 환경의 오토이펙트(관행대로 구간 전체에 깔기), 관행 규칙·값 분포, 룩·강조 생성은 남의 맵 분석에서 나온 것이라 넣지 않았습니다. 들어 있는 것은 직접 만든 기법 레시피와 장식 노하우입니다.
+- 스킬에 담긴 기본 방향(가벼운 필터 + 플랫 디자인·장식 위주, 단계마다 사람 승인, 남의 맵 스타일 따라 하기 없음)은 원 개발자의 작업 방식입니다. 필요하면 고쳐 쓰세요.
 
 ## CLI 사용 예
 
@@ -66,7 +108,7 @@ node cli/vfx.ts undo ..\work\test\test.adofai
 
 - 박 0은 타일 1을 치는 순간이고, 레벨 기본 BPM(`settings.bpm`)의 박입니다.
 - 처음 쓸 때 원본을 `_vfxedit_backup/`에 남기고, 편집마다 기록을 남깁니다(`vfx history`·`vfx undo`).
-- 매크로 목록은 `vfx macros`, 장식 그림 만들기는 `vfx deco_gen help`, 룩 후보는 `vfx looks help`, 강조 층은 `vfx accents help`에서 봅니다.
+- 매크로 목록은 `vfx macros`, 장식 그림 만들기는 `vfx deco_gen help`에서 봅니다.
 - 출시 전 검사(순정 플레이 가능 여부, 깜빡임, AI 사용 표시 제안): `node tools/release-check.ts <레벨> --out <레벨 폴더 밖의 폴더>`. 레벨은 읽기만 합니다.
 - PACL2 커스텀 이벤트(eventType 33333333~)와 모르는 필드는 지우지 않고 보존합니다.
 
@@ -82,8 +124,23 @@ node cli/vfx.ts undo ..\work\test\test.adofai
   - 파티클처럼 시간에 따라 흐르는 효과는 한 장으로 판단하기 어렵습니다.
   - PACL2가 업데이트되어 내부 이름이 바뀌면 모드가 `pacl2_changed`를 돌려주고 멈춥니다(확인한 판 2.5.501).
   - 모드는 같은 PC(127.0.0.1)에서 토큰을 가진 프로그램만 받습니다.
-  - 이 공개판에는 모드를 감싸는 클라이언트(MCP 서버 등)가 없습니다. HTTP API를 직접 부릅니다.
+  - 모드를 부르는 방법은 MCP 서버의 `game_*` 도구(베타)나 HTTP API 직접 호출입니다.
 - 모드는 게임을 불안정하게 만들 수 있습니다. 게임이 업데이트되면 UMM과 모드를 지우고 호환되는 판을 다시 설치하세요.
+
+## 검증 범위
+
+단위 테스트는 모두 통과하지만, **게임 화면으로 충분히 확인한 것은 일부**입니다.
+
+- **실제 맵 작업에서 써 본 것:** 장식·플랫 연출(장식 그림 만들기, 장식 이동, 물결·갈라지기), 트랙 색, 구간 나누기, 초안 합치기, 단계 스냅숏.
+- **실전 검증이 부족한 것:** 필터 조합, Bloom, 카메라 연출 매크로(줌 펀치, 기울기, 흔들림, 타일 기준 카메라), HallOfMirrors.
+  - 단위 테스트는 통과하지만 게임 화면으로는 충분히 확인하지 않은 부분입니다. 써 보고 결과를 알려 주시면 큰 도움이 됩니다.
+
+## 기여·문제 알리기
+
+써 보고 이상하면 [Issues](../../issues)로 알려 주세요.
+- **어떤 레벨, 어떤 박, 어떤 명령(인자까지)** 이었는지 적어 주세요. 스크린샷이나 영상이 있으면 더 좋습니다.
+- 남의 맵 파일은 올리지 말고, 가능하면 `vfx new`로 만든 시험 레벨로 재현해 주세요.
+- 버그 템플릿: `.github/ISSUE_TEMPLATE/bug.md`.
 
 ## 이 도구로 만든 맵을 올릴 때
 
@@ -102,6 +159,8 @@ node tests/cli.test.ts
 node tests/roundtrip.test.ts ..\gen\out\vfx16\level.adofai
 node tests/batch.test.ts
 ```
+
+MCP 서버 시험은 `node tools/build.mjs` 다음 `node mcp/test-text.mjs`입니다(게임 없이 도는 도구만 확인).
 
 다른 테스트도 `node tests/<이름>.test.ts`로 하나씩 돌립니다. 곡 분석 테스트 일부는 ffmpeg가 있어야 돕니다. 테스트는 `work/` 아래 임시 폴더를 만들고 끝나면 지웁니다.
 

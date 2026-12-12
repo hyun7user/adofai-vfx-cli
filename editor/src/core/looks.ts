@@ -9,10 +9,10 @@
 // with every colour derived from ONE base colour (see deriveColors): Bloom = base, background = base hue, dark (val in
 // derive.bgValRange), track = same hue / complement / neutral by derive.trackRel. A missing extension field is never
 // replaced by a made-up default: that part is left out and the result's notes say so (statsGaps).
-// Not generated on purpose (user decision, 2026-12-11): SetFilterAdvanced, camera / track movement / shake (MoveCamera,
+// Not generated on purpose: SetFilterAdvanced, camera / track movement / shake (MoveCamera,
 // MoveTrack, PositionTrack, ShakeScreen …), particles and decorations, ScalePlanets.
 // No Node APIs here (core): the stats file and the library folder are read by cli/looks.ts.
-// 느낌·강도(2026-12-11): filterWeights(느낌 → 필터 가중, 0 = 안 씀)와 strength(강도 → 필터·Bloom 세기 분위 창)는 cli 가
+// 느낌·강도: filterWeights(느낌 → 필터 가중, 0 = 안 씀)와 strength(강도 → 필터·Bloom 세기 분위 창)는 cli 가
 // core/intensity.ts(feelToLookOptions · intensityToLookQuantile)로 만들어 넘긴다. 둘 다 없으면 예전과 같은 수를 같은 순서로 뽑는다.
 import { quantileOf } from './intensity.ts';
 
@@ -260,7 +260,7 @@ export function moodOf(word: string | undefined) {
 
 // ------------------------------------------------------------------ look groups (묶음: pastel · flat · odd · dark)
 
-/** 묶음 (user feedback 2026-12-11: "파스텔, 2D, 특이하게, 걍 색다르게" — 8 dark looks were too alike to choose from).
+/** 묶음 (8 dark looks were too alike to choose from, so candidates come from distinct groups).
  *  A group changes the filter pool, filter strength (percentiles), Bloom ranges, background / track value·saturation ranges.
  *  Source: stats.groups[<key>] (근거 에이전트, gen-look-stats) when present; else / for missing fields the built-in DEFAULT_GROUPS
  *  (기본 해석, said so in notes and basis). Accepted stats.groups[<key>] fields (all optional; a range is [lo, hi], {lo, hi},
@@ -575,7 +575,7 @@ export function hexHsv(hex: string): [number, number, number] {
 export function pairOf(s: LookStats, a: string, b: string) { return s.pairs.find((p) => (p.a === a && p.b === b) || (p.a === b && p.b === a)) ?? null; }
 export function tripleOf(s: LookStats, fs: string[]) { const k = key(fs); return (s.triples || []).find((t) => key(t.f) === k) ?? null; }
 /** 3 filters need every one of the three pairs in stats.pairs with at least this many authors (strict; a triple alone is not
- *  enough — user decision 2026-12-11) */
+ *  enough) */
 export const PAIR_MIN_AUTHORS = 20;
 /** are these filters a combination the stats allow? 2: a pair; 3: all three pairs (each ≥ PAIR_MIN_AUTHORS authors) */
 export function allowed(s: LookStats, fs: string[]) {
@@ -583,7 +583,7 @@ export function allowed(s: LookStats, fs: string[]) {
   if (fs.length === 3) { const ok = (a: string, b: string) => { const p = pairOf(s, a, b); return !!p && (p.authors ?? 0) >= PAIR_MIN_AUTHORS; }; return ok(fs[0], fs[1]) && ok(fs[0], fs[2]) && ok(fs[1], fs[2]); }
   return false;
 }
-// ------------------------------------------------------------------ 랜덤성(모험도) 1~5 · 필터 개수 0~4 (2026-12-11)
+// ------------------------------------------------------------------ 랜덤성(모험도) 1~5 · 필터 개수 0~4
 // 두 단계 축. 랜덤성(모험도)은 "얼마나 흔한 조합·값에서 벗어나도 되나"이고, 강도(core/intensity.ts: 이벤트 수·Flash·흔들림·세기
 // 분위)와는 다른 축이다. 통계 계약(looks-stats.json, 모두 선택): filterCount {dist {"0".."3","4+": 비율}, holdout, mode, rareFrom,
 // maps, authors, note} · randomLevels {"1".."5": RandomLevelSpec} · pairsLoose [{a, b, maps, authors}] (제작자 ≥ 5 쌍).
@@ -1196,7 +1196,7 @@ export function generateLooks(o: LookOptions): LookResult {
   if (until == null) notes.push('구간 끝 박(--until / MCP until)을 주면 그 박에 HallOfMirrors·룩 필터·Bloom 끄기 op 를 넣는다 — 지금 ops 는 켜기만 있음');
   else if (rules.bgVal || rules.rel) notes.push(`박 ${until} 에 HallOfMirrors·룩 필터·Bloom 끄기 op 를 넣음. 배경·트랙 색은 되돌릴 이전 값이 없어 끄지 않음 → 다음 구간에서 바꿀 것`);
   else notes.push(`박 ${until} 에 HallOfMirrors·룩 필터·Bloom 끄기 op 를 넣음`);
-  // seen in a game capture (work/looks-preview2, 2026-12-11): bgImage "" over a level whose settings.showDefaultBGIfNoImage is
+  // seen in a game capture (an earlier test): bgImage "" over a level whose settings.showDefaultBGIfNoImage is
   // true (the default) shows the default background shapes (dots) over the colour. A level setting, not an event field →
   // settingsOps, kept apart from ops (user decision: turn it off together with a background-changing look, work copy only).
   if (rules.bgVal || (hasGroups && usedGroups.length)) notes.push('배경(CustomBackground) op 가 있는 후보에는 settingsOps [{"op":"settings","set":{"showDefaultBGIfNoImage":false}}] 를 따로 붙임: 작업 복사본에만 적용 — vfx batch 에 ops 와 함께 넣거나 vfx settings <레벨> showDefaultBGIfNoImage=false --dry-run → 저장. (켜 두면 bgImage "" 위로 기본 배경 도형(점무늬)이 깔림; 배경 이미지가 있던 레벨은 이미지도 사라짐)');

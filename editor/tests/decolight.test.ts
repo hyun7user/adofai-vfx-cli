@@ -1,4 +1,4 @@
-// 빛 표현 시험 (vfx deco_gen, 2026-12-11 초안 B2): 그라데이션 칸 알파, 원형 그라데이션 중심·반지름·세로 비율,
+// 빛 표현 시험 (vfx deco_gen): 그라데이션 칸 알파, 원형 그라데이션 중심·반지름·세로 비율,
 // 면 번짐(feather)·바깥 후광(glow)·안쪽 글로우(innerGlow), 흐림(blurMask), 생성기 ellipseD·raysD·sparkleD,
 // 유리 파편(split --source --glass: 빛 쪽 가장자리 하이라이트·윤기·반짝이), CLI.
 //   node editor/tests/decolight.test.ts

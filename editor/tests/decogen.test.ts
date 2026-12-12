@@ -89,7 +89,7 @@ ok(resolveColor('#FF6FA8') === 'ff6fa8' && resolveColor('f0a') === 'ff00aa', 're
 
 // ---- 팔레트 규칙 = 룩 도구의 derive (배경 어둡게 같은 hue, 강조 = 보색)
 { const D = loadDerive();
-  ok(D.from.includes('looks-stats.json'), `derive 출처: ${D.from}`);
+  ok(D.from === '기본값' || D.from.includes('looks-stats.json'), `derive 출처: ${D.from}`);
   for (const base of ['ff6fa8', '3fa9ff', 'ffd400', '7a3cff']) for (const seed of [1, 2, 3]) {
     const P = makePalette(base, seed, D);
     const [, bs, bv] = hexHsv(P.colors.bg), [, , b2v] = hexHsv(P.colors.bg2), [, as, av] = hexHsv(P.colors.accent);

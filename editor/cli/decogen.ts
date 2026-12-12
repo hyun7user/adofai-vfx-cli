@@ -69,9 +69,9 @@ export function resolveColor(spec: string, ctx: { base?: string; palette?: Recor
 // ------------------------------------------------------------------ 팔레트 (룩 도구의 색 파생에 맞춤)
 
 export type Derive = { bgValRange: [number, number]; bgSatRange: [number, number]; bgValMax: number; trackValRange: [number, number]; trackSatRange: [number, number]; from: string };
-/** looks-stats.json 의 derive(룩 도구가 쓰는 값). 없으면 notes/looks.md 표의 값 */
+/** looks-stats.json 의 derive(룩 도구가 쓰는 값). 없으면 기본값 */
 export function loadDerive(file = STATS_PATH): Derive {
-  const def: Derive = { bgValRange: [0.063, 0.251], bgSatRange: [0.446, 1], bgValMax: 0.3, trackValRange: [0.867, 1], trackSatRange: [0.446, 0.775], from: 'notes/looks.md 표(기본값)' };
+  const def: Derive = { bgValRange: [0.063, 0.251], bgSatRange: [0.446, 1], bgValMax: 0.3, trackValRange: [0.867, 1], trackSatRange: [0.446, 0.775], from: '기본값' };
   try {
     const d = JSON.parse(fs.readFileSync(file, 'utf8'))?.derive;
     if (!d) return def;

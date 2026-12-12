@@ -7,8 +7,8 @@ probe/*/obj/
 # 편집 기록·백업
 _vfxedit_backup/
 *.adofai.bak
-# 룩 라이브러리(개인 작업물)
-skills/
+# 룩 라이브러리에 저장한 개인 룩(vfx looks save)
+skills/adofai-effects/looks/*.json
 node_modules/
 .DS_Store
 Thumbs.db

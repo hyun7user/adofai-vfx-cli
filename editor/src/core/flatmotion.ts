@@ -27,7 +27,7 @@ function opt(o: Args, k: string, def: any) { return o[k] === undefined ? def : o
 
 /** neutral defaults (functions, not consts: see the header about the import cycle). 플랫·장식 기법은 값을 고정하지 않는다:
  *  기본은 무난한 중립값이고, 사용자 느낌으로 맞춘 값은 이름 붙인 프리셋(flatMotionPresetValues)으로 남긴다 — 프리셋은 출발점, 준 인자가 언제나 우선.
- *  내력: 2026-12-11 초안 D("/" 띠 4장 양옆으로 → 입체 물결 3층 뒤층부터, 2차에서 틈 먼저 벌어지는 2단계) → preset slash · depth.
+ *  내력: 초안 D("/" 띠 4장 양옆으로 → 입체 물결 3층 뒤층부터, 2차에서 틈 먼저 벌어지는 2단계) → preset slash · depth.
  *  기본 배경(showDefaultBGIfNoImage)이 켜져 있으면 경고로 안내. */
 export function flatMotionDefaults() {
   return {
@@ -48,7 +48,7 @@ function warnDefaultBg(ctx: Ctx, mac: string) {
   if (!ctx.warnings.includes(w)) ctx.warnings.push(w);
 }
 
-/** 이름 붙인 프리셋(사용자 말로 맞춘 결과). bgSplit preset "slash" · waveLayers preset "depth" = 2026-12-11 초안 D 값 */
+/** 이름 붙인 프리셋(사용자 말로 맞춘 결과). bgSplit preset "slash" · waveLayers preset "depth" = 초안 D 값 */
 export function flatMotionPresetValues(): Record<string, Record<string, Record<string, any>>> {
   return {
     bgSplit: {

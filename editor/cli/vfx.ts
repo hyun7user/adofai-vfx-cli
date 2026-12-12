@@ -2092,16 +2092,6 @@ const HELP = `vfx — ADOFAI 이펙트 편집 명령줄 도구 (편집기와 같
                                               축은 vfx audio 와 같음(박 0 = 타일 1). --with-audio 면 창마다 구간 이름·LUFS·onset/초를 옆에
                                               (곡이 없거나 ffmpeg 실패면 차트만). --by section = 곡 분석 구간을 창으로. --no-camera 빠르게
                                               --json 은 짧게(창 = cols·rows 표); --events 면 항목별 목록(연타·동타·속도 변화 … 박·초·타일)도
-  vfx db scan|query|sql|classify|reclassify|status …   맵 분석 DB (vfx db help)
-  vfx looks [--n 8] [--seed S] [--mood 말] [--group pastel|flat|odd|dark|mix|none] [--mix [비율]] [--no-diverse] [--role drop] [--mode conservative|explore] [--point] [--at 박] [--until 박] [--hom-prob 0~1] [--json|--md]
-                                              룩 후보(길게 켜 두는 필터 2~3개 + Bloom + 기준 색에서 파생한 배경·트랙 색 + 가끔 HallOfMirrors)를
-                                              맵 DB 통계(src/data/looks-stats.json) 범위 안에서 시드로 결정적으로 뽑기: 쌍 제약·세기 p25~p75·
-                                              위험 추정(화면 뜸 포함)·vfx batch 용 ops(--until 박에 HoM·필터·Bloom 끄기)·settingsOps. 레벨 없음.
-                                              기본: 묶음(파스텔·2D·특이·어둡게) 섞어 n×12 개 중 서로 가장 다른 n개(farthest-point)
-  vfx looks save <태그> --seed S --index i | --from 후보.json · vfx looks list   룩 라이브러리(skills/adofai-effects/looks) (vfx looks help)
-  vfx accents [--seed S] [--n 4] [--from 박 --to 박] [--level L] [--bpm B] [--feel glitch,aggressive] [--intensity 1-5] [--pattern breakcore|basic|<이름>] [--looks 룩.json] [--no-safety] [--json|--md]
-                                              강조 후보(박·반박마다 짧게: 필터 켬→끔·Flash·카메라 킥·ScreenTile·프레임 끊기·룩 통째 교체)를 시드로.
-                                              강도 1~5·느낌으로 양·세기·재료, --level 이면 연타·화면 밖 창에서 낮춤. 깜빡임 1초 3회 이하 등 안전장치 (vfx accents help)
   vfx sections <레벨> show|suggest [--write] [--minor-bars 4|8]|set <id|new> [--kind K] [--from 박] [--to 박] [--name 글]|split <박> [--exact]|minor <id> --bars N|unpin <id|all>|rm <id>
                                               연출 단계용 구간(대구간·소구간) <레벨>.sections.json: 곡 분석+박·마디 지도로 초안, 고정(pinned)은 suggest 가 안 바꿈 (vfx sections help)
   vfx comments <레벨> list|sync [--plan plan.json] [--dry-run]|clear [--dry-run]   구간 표시 주석: 대구간 첫 타일에 "[direct] M2 드롭 · …" EditorComment
@@ -2145,9 +2135,9 @@ const CMD_OPTS: Record<string, string[]> = {
   chart_profile: ['beats', 'step', 'by', 'with-audio', 'no-cache', 'fast', 'min-run', 'dup', 'turn', 'no-camera', 'limit', 'all', 'beatmap', 'detail', 'events'],
 };
 async function main(argv: string[]) {
-  if (argv[0] === 'db') { CTX.writeErr('vfx db(맵 분석 DB)는 이 공개판에 들어 있지 않습니다. 룩·강도·강조 도구는 editor/src/data/ 의 집계 통계만 씁니다.\n'); setCode(2); return; }
-  if (argv[0] === 'looks') { const { runLooks } = await import('./looks.ts'); setCode(await runLooks(argv.slice(1), { cwd: CTX.cwd, out: CTX.write, err: CTX.writeErr })); return; }
-  if (argv[0] === 'accents') { const { runAccents } = await import('./accents.ts'); setCode(await runAccents(argv.slice(1), { cwd: CTX.cwd, out: CTX.write, err: CTX.writeErr })); return; }
+  if (argv[0] === 'db') { CTX.writeErr('vfx db(맵 분석 DB)는 이 공개판에 들어 있지 않습니다.\n'); setCode(2); return; }
+  if (argv[0] === 'looks') { CTX.writeErr('vfx looks 는 이 공개판에 들어 있지 않습니다(맵 분석 DB 통계에 기대는 도구라 뺐습니다).' + String.fromCharCode(10)); setCode(2); return; }
+  if (argv[0] === 'accents') { CTX.writeErr('vfx accents 는 이 공개판에 들어 있지 않습니다(맵 분석 DB 통계에 기대는 도구라 뺐습니다).' + String.fromCharCode(10)); setCode(2); return; }
   if (argv[0] === 'sections') { const { runSections } = await import('./sections.ts'); setCode(await runSections(argv.slice(1), { cwd: CTX.cwd, out: CTX.write, err: CTX.writeErr })); return; }
   if (argv[0] === 'comments') { const { runComments } = await import('./comments.ts'); setCode(await runComments(argv.slice(1), { cwd: CTX.cwd, out: CTX.write, err: CTX.writeErr, vfx: innerVfx })); return; }
   if (argv[0] === 'stage') { const { runStage } = await import('./stage.ts'); setCode(await runStage(argv.slice(1), { cwd: CTX.cwd, out: CTX.write, err: CTX.writeErr })); return; }
