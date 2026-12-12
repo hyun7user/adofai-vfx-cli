@@ -97,15 +97,15 @@ function checkHigh(src: string, R: ProgramReport) {
     if (t.v === '(' || t.v === '[') st.push(t);
     else if (t.v === ')' || t.v === ']') {
       const o = st.pop();
-      if (!o || (o.v === '(') !== (t.v === ')')) { R.errors.push(`${t.line}번 줄: ${t.v === ')' ? '소괄호' : '대괄호'} 짝이 맞지 않습니다`); return; }
+      if (!o || (o.v === '(') !== (t.v === ')')) { R.errors.push(`${t.line}번 줄: 여는 ${t.v === ')' ? '(' : '['} 없이 닫는 '${t.v}' 가 나왔습니다 (${t.v === ')' ? 'parenthesesNotMatch' : 'bracketNotMatch'})`); return; }
     }
   }
-  if (st.length) { R.errors.push(`${st[st.length - 1].line}번 줄: ${st[st.length - 1].v === '(' ? '소괄호' : '대괄호'} 짝이 맞지 않습니다 (닫히지 않음)`); return; }
+  if (st.length) { R.errors.push(`${st[st.length - 1].line}번 줄: '${st[st.length - 1].v}' 를 열고 닫지 않았습니다 (${st[st.length - 1].v === '(' ? 'parenthesesNotMatch' : 'bracketNotMatch'})`); return; }
   // statements
   const stmts: Tok[][] = [];
   let cur: Tok[] = [];
   for (const t of toks) { if (t.t === 'op' && t.v === ';') { stmts.push(cur); cur = []; } else cur.push(t); }
-  if (cur.length) R.errors.push(`${cur[cur.length - 1].line}번 줄: ;이 필요합니다 (마지막 문장 끝)`);
+  if (cur.length) R.errors.push(`${cur[cur.length - 1].line}번 줄: 마지막 문장이 ';' 로 끝나지 않습니다 (semicolonMissing)`);
   const locals = new Set<string>();
   for (const s of stmts) {
     if (!s.length) continue;
@@ -140,7 +140,7 @@ function checkHigh(src: string, R: ProgramReport) {
     const unary = (): Val => { if (isOp('-')) { next(); const v = unary(); arith(v, '-'); return { kind: 'expr' }; } return primary(); };
     const primary = (): Val => {
       const t = next();
-      if (!t) { R.errors.push(`${line}번 줄: 피연산자가 누락됐습니다`); return { kind: 'expr' }; }
+      if (!t) { R.errors.push(`${line}번 줄: 연산자 뒤에 값이 없습니다 (operandMissing)`); return { kind: 'expr' }; }
       if (t.t === 'num') return { kind: 'num', v: t.v };
       if (t.t === 'str') return { kind: 'str', v: t.v };
       if (t.t === 'const') return { kind: t.v === 'null' ? 'null' : 'bool', v: t.v };
@@ -170,7 +170,7 @@ function checkHigh(src: string, R: ProgramReport) {
       R.calls[nameTok.v] = (R.calls[nameTok.v] || 0) + 1;
       if (!fn) {
         if (['if', 'while', 'for', 'else', 'function', 'return'].includes(nameTok.v)) R.errors.push(`${nameTok.line}번 줄: ${nameTok.v} 는 고수준에서 지원되지 않습니다 (조건·반복은 programType Low 의 점프 명령이나 CompareVariable 이벤트로)`);
-        else { const g = near(nameTok.v, FNS.keys()); R.errors.push(`${nameTok.line}번 줄: 함수 ${nameTok.v} 를 찾을 수 없습니다${g ? ` (${g}?)` : ''} (methodNotFound)`); }
+        else { const g = near(nameTok.v, FNS.keys()); R.errors.push(`${nameTok.line}번 줄: ${nameTok.v} 라는 함수는 없습니다${g ? ` (${g}?)` : ''} (methodNotFound)`); }
         return { kind: 'call', v: nameTok.v, returns: 'unknown' };
       }
       const { min, max } = fn.argCount;
@@ -243,7 +243,7 @@ function checkLow(src: string, R: ProgramReport) {
     if (!ln || ln.startsWith(';')) return;
     if (/^[^\s]+:$/.test(ln)) { const l = ln.slice(0, -1); if (labels.has(l)) R.errors.push(`${line}번 줄: 라벨 ${l} 이(가) 두 번 선언됐습니다 (${labels.get(l)}번 줄)`); else labels.set(l, line); return; }
     const [op, ...args] = ln.split(' ').filter((x) => x !== '');
-    if (!OPS.has(op)) { const g = near(op, OPS.keys()); R.errors.push(`${line}번 줄: 알 수 없는 명령 ${op}${g ? ` (${g}?)` : ''} (unknownOpCode)`); return; }
+    if (!OPS.has(op)) { const g = near(op, OPS.keys()); R.errors.push(`${line}번 줄: ${op} 는 저수준 명령표에 없습니다${g ? ` (${g}?)` : ''} (unknownOpCode)`); return; }
     const want = OPS.get(op)!;
     if (args.length !== want) R.errors.push(`${line}번 줄: ${op} 는 피연산자 ${want}개인데 ${args.length}개입니다 (operandMissing)`);
     if (/\t/.test(ln)) R.warnings.push(`${line}번 줄: 탭은 구분자가 아닙니다 (스페이스를 쓰세요)`);
@@ -258,7 +258,7 @@ function checkLow(src: string, R: ProgramReport) {
       case 'call': {
         const f = args[0]; if (!f) break;
         R.calls[f] = (R.calls[f] || 0) + 1;
-        if (!FNS.has(f)) { const g = near(f, FNS.keys()); R.errors.push(`${line}번 줄: 함수 ${f} 를 찾을 수 없습니다${g ? ` (${g}?)` : ''} (methodNotFound)`); }
+        if (!FNS.has(f)) { const g = near(f, FNS.keys()); R.errors.push(`${line}번 줄: ${f} 라는 함수는 없습니다${g ? ` (${g}?)` : ''} (methodNotFound)`); }
         // Execute takes one argument: the string pushed right before the call is its event tag
         if (f === 'Execute' && lastStr !== null) R.eventTags.push(...lastStr.split(/\s+/).filter(Boolean));
         break;
@@ -266,7 +266,7 @@ function checkLow(src: string, R: ProgramReport) {
       default: if (op.startsWith('j') && args[0]) jumps.push([args[0], line]);
     }
   });
-  for (const [l, line] of jumps) if (!labels.has(l)) R.errors.push(`${line}번 줄: 라벨 ${l} 을(를) 찾을 수 없습니다 (labelNotFound)`);
+  for (const [l, line] of jumps) if (!labels.has(l)) R.errors.push(`${line}번 줄: 점프할 라벨 ${l} 이(가) 선언되지 않았습니다 (labelNotFound)`);
 }
 
 /** Check a Program script. mode = the event's programType ("High" default). */
