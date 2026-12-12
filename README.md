@@ -2,9 +2,13 @@
 
 얼불춤(A Dance of Fire and Ice) `.adofai` 레벨의 이펙트·장식을 명령줄에서 고치는 도구 `vfx`와, 실행 중인 게임 편집기·PACL2 타임라인에 붙는 UMM 모드 `VfxBridge`입니다.
 
-> **English summary.** `vfx` is a dependency-free Node.js CLI for editing effects and decorations in A Dance of Fire and Ice (`.adofai`) levels: inspect events by beat, add/set/move/remove events and macros, batch edits with validation, backups and undo history, draw decoration PNGs from code, analyse the song, and check a level before release. `VfxBridge` is a Unity Mod Manager mod that exposes a local HTTP API (127.0.0.1 + token) to open/reload levels in the game editor, seek the PACL2 timeline, take real in-game screenshots and render video. Game files, UMM, PACL2 and JALib are **not** included — install them yourself. Unofficial; not affiliated with 7th Beat Games. Levels made with this tool may need an AI-use disclosure under the 7th Beat Games UGC rules (see below). License: not decided yet.
+> **English summary.** `vfx` is a dependency-free Node.js CLI for editing effects and decorations in A Dance of Fire and Ice (`.adofai`) levels: inspect events by beat, add/set/move/remove events and macros, batch edits with validation, backups and undo history, draw decoration PNGs from code, analyse the song, and check a level before release. `VfxBridge` is a Unity Mod Manager mod that exposes a local HTTP API (127.0.0.1 + token) to open/reload levels in the game editor, seek the PACL2 timeline, take real in-game screenshots and render video. Game files, UMM, PACL2 and JALib are **not** included — install them yourself. Unofficial; not affiliated with 7th Beat Games. Levels made with this tool may need an AI-use disclosure under the 7th Beat Games UGC rules (see below). **AI use: Major** — most of the code and docs were written with an AI coding agent (Claude Code) under human direction and review. License: MIT.
 
 이 프로젝트는 7th Beat Games와 관계가 없는 비공식 도구입니다.
+
+## AI 사용 표시
+
+**Major AI use.** 이 저장소의 코드와 문서는 대부분 AI 코딩 에이전트(Claude Code)가 사람의 지시와 검토 아래 작성했습니다. 설계 방향, 기능 선택, 게임에서의 확인은 사람이 했습니다.
 
 ## 들어 있는 것
 
@@ -101,4 +105,4 @@ node tests/batch.test.ts
 
 ## 라이선스
 
-아직 정하지 않았습니다. 정하기 전까지는 저작권법상 모든 권리가 저작자에게 있습니다.
+[MIT](LICENSE). 게임, Unity Mod Manager, PACL2, JALib는 이 저장소에 들어 있지 않으며 각자의 라이선스·이용 조건을 따릅니다.
