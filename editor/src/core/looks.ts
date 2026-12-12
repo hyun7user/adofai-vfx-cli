@@ -185,6 +185,8 @@ export type LookOptions = {
   until?: number;
   /** HallOfMirrors probability (overrides hallOfMirrors.probSuggested) */
   homProb?: number;
+  /** track colours just outside [at, until) (vfx looks --level): riskCheck otherTrackWhite */
+  otherTracks?: { color: string; where: string }[];
   /** 묶음: one group, 'mix' (default: groups mixed, dark ≤ 2 unless `mix` gives a ratio) or 'none' (the old path, no group).
    *  Unset: the group the mood word names (파스텔 · 2D · 특이 · 어둡게 …), else 'mix'. */
   group?: GroupKey | 'mix' | 'none' | string;
@@ -477,7 +479,7 @@ export function mixQuotas(n: number, mix: { w: Record<GroupKey, number>; given: 
  *    them — not validated). So "weak Bloom" survives only on backgrounds with Y0 ≲ 161; brighter ones get Bloom off.
  *    Y배경 < whiteFromY (background not already white; Y0 is not used here — Contrast lifted a Y 226 pastel to Y0 239 and skipped the check, measured 243) and est ≥ whiteY → warn, ≥ whiteY + 10 → 2.
  *  No background op: value noBgV (grey). stats.washout (or groups.washout / screenLift) overrides any constant by name. */
-export const WASHOUT = { yOff: 5, kB: 0.10, kG: 0.20, kC: 1.20, drawY: 28, thrFit: 6, thrHalf: 10, brightY: 15, darkBgY: 110, darkYWarn: 42, darkYHigh: 60, minLift: 8, kCBright: 0.8, kBBright: 2.2, thrBrightFit: 5, thrBrightHalf: 7, whiteY: 235, whiteFromY: 235, noBgV: 0.1, bloomCapBright: 0.32 };
+export const WASHOUT = { yOff: 5, kB: 0.10, kG: 0.20, kC: 1.20, drawY: 28, thrFit: 6, thrHalf: 10, brightY: 15, darkBgY: 110, darkYWarn: 42, darkYHigh: 60, minLift: 8, kCBright: 0.8, kBBright: 2.2, thrBrightFit: 5, thrBrightHalf: 7, whiteY: 235, whiteFromY: 235, noBgV: 0.1, bloomCapBright: 0.32, kTile: 1.0 };
 export type WashoutParams = typeof WASHOUT;
 export function washoutParams(s: LookStats): { p: WashoutParams; from: string } {
   const S = s as any, raw = S.washout?.params ?? S.washout ?? S.screenLift?.params ?? S.screenLift ?? S.groups?.washout?.params ?? S.groups?.washout ?? S.groups?.screenLift?.params ?? S.groups?.screenLift;
@@ -823,6 +825,10 @@ export type RiskCtx = {
   /** smallest track/background value gap without a warning (default 0.35; 2 points below contrastMin − 0.15). Rare filter
    *  counts (filterCount.rareFrom) pass a stricter one (RARE_STRICT) */
   contrastMin?: number;
+  /** track colours of the level just outside the look's range (the section before and after: passed and upcoming tiles stay on
+   *  screen). Strong Bloom turns them white even when the look's own track is fine (fx-check: Bloom 490/12 made the previous
+   *  section's #b052f5 white and the next one's #debb7b yellowish white; 177/10 left #6bde72 alone) */
+  otherTracks?: { color: string; where: string }[];
 };
 export function riskCheck(look: Look, o: RiskCtx = {}): Risk {
   const reasons: Risk['reasons'] = [];
@@ -878,6 +884,25 @@ export function riskCheck(look: Look, o: RiskCtx = {}): Risk {
       text = `하얗게 뜰 위험: 밝은 배경(명도 ${e.bgV.toFixed(2)}, 휘도 ${Math.round(e.yBg)}${bgTxt}) + ${how} → 추정 휘도 ${Math.round(e.est)} ≥ ${p.whiteY}(흰색에 가까움, 추정식)`;
     }
     if (k) { score += k; reasons.push({ rule: 'washout', text, estimated: true, points: k }); }
+  }
+  // other sections' tiles turned white: Y_tile' ≈ 255 − (255 − Y_tile) · exp(−kTile · B/100 · gb), gb as for a bright background
+  // (추정: kTile 1.0 sits between the two fx-check cases above, which allow 0.8~1.14; not validated further)
+  if (o.otherTracks?.length && !look.bloom.off && look.bloom.intensity > 0) {
+    const p = o.washout ?? WASHOUT, thr = Math.max(0, look.bloom.threshold);
+    const gb = thr <= p.thrBrightFit ? 1 : 1 / (1 + (thr - p.thrBrightFit) / p.thrBrightHalf);
+    const f = Math.exp(-p.kTile * (look.bloom.intensity / 100) * gb), own = look.track?.color.toLowerCase();
+    let worst: { color: string; where: string; y: number; est: number } | null = null;
+    for (const t of o.otherTracks) {
+      const c = t.color.replace(/^#/, '').slice(0, 6).toLowerCase();
+      if (!/^[0-9a-f]{6}$/.test(c) || c === own) continue;
+      const y = hexY(c), est = 255 - (255 - y) * f;
+      if (y < p.whiteFromY && est >= p.whiteY && (!worst || est > worst.est)) worst = { color: c, where: t.where, y, est };
+    }
+    if (worst) {
+      const k = worst.est >= p.whiteY + 10 ? 2 : 1;
+      score += k;
+      reasons.push({ rule: 'otherTrackWhite', text: `다른 구간 타일이 하얗게 날아갈 위험: ${worst.where} 트랙 #${worst.color}(휘도 ${Math.round(worst.y)})이 Bloom ${look.bloom.intensity}/${look.bloom.threshold} 로 추정 휘도 ${Math.round(worst.est)} ≥ ${p.whiteY}(추정식)`, estimated: true, points: k });
+    }
   }
   return { score, level: score >= 3 ? 'high' : score >= 1 ? 'warn' : 'ok', reasons };
 }
@@ -1066,8 +1091,9 @@ export function minPairDistance(cs: DistLook[]): number {
   for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) m = Math.min(m, lookDistance(cs[i], cs[j]));
   return m;
 }
-/** unsafe = never picked: risk high, any washout reason, or (strict: 랜덤성 path) a track buried by the background (trackContrast 2점) */
-export const unsafeLook = (c: Pick<Candidate, 'risk'>, strict = false) => c.risk.level === 'high' || c.risk.reasons.some((r) => r.rule === 'washout' || (strict && r.rule === 'trackContrast' && (r.points ?? 0) >= 2));
+/** unsafe = never picked: risk high, any washout reason, another section's tiles turned white (otherTrackWhite 2점), or (strict:
+ *  랜덤성 path) a track buried by the background (trackContrast 2점) */
+export const unsafeLook = (c: Pick<Candidate, 'risk'>, strict = false) => c.risk.level === 'high' || c.risk.reasons.some((r) => r.rule === 'washout' || (r.rule === 'otherTrackWhite' && (r.points ?? 0) >= 2) || (strict && r.rule === 'trackContrast' && (r.points ?? 0) >= 2));
 const riskTier = (c: Candidate, strict = false) => (unsafeLook(c, strict) ? 3 : c.risk.level === 'ok' ? 1 : 2);
 /** farthest-point pick of n from the pool. Deterministic: the first pick is the first eligible candidate in seed order, then the
  *  candidate whose smallest distance to the picked ones is largest (ties: lower pool index). Phases relax in order: risk ok +
@@ -1318,6 +1344,7 @@ export function generateLooks(o: LookOptions): LookResult {
     bgValMax: g?.bgVal ? Math.max(g.bgVal[1], rules.bgValMax ?? 0) : rules.bgValMax,
     brightBg: !!(g?.bgVal && g.bgVal[0] >= 0.5), ...(g ? { group: g.key } : {}), washout: rare ? wpRare : wp.p,
     ...(rare ? { contrastMin: RARE_STRICT.contrastMin } : {}),
+    ...(o.otherTracks?.length ? { otherTracks: o.otherTracks } : {}),
   });
   // point pool: point filters, plus point events whose values can be read (only with --point)
   const pe = s.pointEvents || {};
