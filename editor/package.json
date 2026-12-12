@@ -1,0 +1,17 @@
+{
+  "name": "adofai-vfx",
+  "private": true,
+  "type": "module",
+  "description": "ADOFAI (.adofai) level effects CLI. No runtime dependencies (Node.js 23.6+ with built-in TypeScript type stripping).",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node tests/roundtrip.test.ts ../gen/out/vfx16/level.adofai && node tests/cli.test.ts && node tests/batch.test.ts",
+    "vfx": "node cli/vfx.ts"
+  },
+  "bin": {
+    "vfx": "dist/vfx.mjs"
+  },
+  "engines": {
+    "node": ">=23.6"
+  }
+}

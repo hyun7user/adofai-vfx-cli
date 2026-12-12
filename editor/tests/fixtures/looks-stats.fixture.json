@@ -1,0 +1,778 @@
+{
+ "version": 1,
+ "source": {
+  "class": "full",
+  "maps": 120,
+  "authors": 60,
+  "longMinSec": 8,
+  "pairMinSec": 4,
+  "note": "테스트용 작은 고정 통계 (숫자는 만든 값). pairs: authors >= 20, triples: authors >= 10. 계약 확장(background·trackColor·hallOfMirrors·pointEvents·derive)도 만든 값 · groups(pastel·flat·odd; dark 는 일부러 뺌 → 내장 기본 해석 경고 시험)도 만든 값"
+ },
+ "filters": {
+  "Aberration": {
+   "maps": 80,
+   "authors": 45,
+   "longMaps": 50,
+   "longAuthors": 32,
+   "longShare": 0.62,
+   "intensity": {
+    "10": 45,
+    "25": 50,
+    "50": 55,
+    "75": 60,
+    "90": 77.5
+   },
+   "zeroOnShare": 0.05,
+   "dropShare": 0.7
+  },
+  "Grayscale": {
+   "maps": 70,
+   "authors": 40,
+   "longMaps": 45,
+   "longAuthors": 30,
+   "longShare": 0.64,
+   "intensity": {
+    "10": 50,
+    "25": 75,
+    "50": 100,
+    "75": 100,
+    "90": 100
+   },
+   "zeroOnShare": 0.1,
+   "dropShare": 0.3
+  },
+  "Fisheye": {
+   "maps": 60,
+   "authors": 35,
+   "longMaps": 40,
+   "longAuthors": 26,
+   "longShare": 0.66,
+   "intensity": {
+    "10": 43.6,
+    "25": 47,
+    "50": 48,
+    "75": 50,
+    "90": 51
+   },
+   "zeroOnShare": 0.02,
+   "dropShare": 0.65
+  },
+  "Grain": {
+   "maps": 55,
+   "authors": 33,
+   "longMaps": 38,
+   "longAuthors": 25,
+   "longShare": 0.69,
+   "intensity": {
+    "10": 17,
+    "25": 25,
+    "50": 50,
+    "75": 58.8,
+    "90": 100
+   },
+   "zeroOnShare": 0.03,
+   "dropShare": 0.35
+  },
+  "VHS": {
+   "maps": 40,
+   "authors": 28,
+   "longMaps": 30,
+   "longAuthors": 22,
+   "longShare": 0.75,
+   "intensity": {
+    "10": -11.1,
+    "25": 6.6,
+    "50": 25,
+    "75": 100,
+    "90": 100
+   },
+   "zeroOnShare": 0.04,
+   "dropShare": 0.4
+  },
+  "GaussianBlur": {
+   "maps": 35,
+   "authors": 25,
+   "longMaps": 25,
+   "longAuthors": 20,
+   "longShare": 0.71,
+   "intensity": {
+    "10": 120,
+    "25": 200,
+    "50": 300,
+    "75": 500,
+    "90": 515
+   },
+   "zeroOnShare": 0.02,
+   "dropShare": 0.25
+  },
+  "Glitch": {
+   "maps": 90,
+   "authors": 50,
+   "longMaps": 15,
+   "longAuthors": 12,
+   "longShare": 0.17,
+   "intensity": {
+    "10": 100,
+    "25": 100,
+    "50": 100,
+    "75": 100,
+    "90": 100
+   },
+   "zeroOnShare": 0,
+   "dropShare": 0.8
+  },
+  "Invert": {
+   "maps": 50,
+   "authors": 30,
+   "longMaps": 6,
+   "longAuthors": 5,
+   "longShare": 0.12,
+   "intensity": {
+    "10": 100,
+    "25": 100,
+    "50": 100,
+    "75": 100,
+    "90": 100
+   },
+   "zeroOnShare": 0,
+   "dropShare": 0.75
+  }
+ },
+ "longFilters": [
+  "Aberration",
+  "Grayscale",
+  "Fisheye",
+  "Grain",
+  "VHS",
+  "GaussianBlur"
+ ],
+ "pointFilters": [
+  "Glitch",
+  "Invert"
+ ],
+ "pointIntensity": {
+  "Glitch": {
+   "25": 100,
+   "50": 100,
+   "75": 100
+  },
+  "Invert": {
+   "25": 100,
+   "50": 100,
+   "75": 100
+  }
+ },
+ "pairs": [
+  {
+   "a": "Aberration",
+   "b": "Grayscale",
+   "maps": 30,
+   "authors": 24,
+   "holdout": {
+    "maps": 9,
+    "authors": 7
+   }
+  },
+  {
+   "a": "Aberration",
+   "b": "Fisheye",
+   "maps": 34,
+   "authors": 26,
+   "holdout": {
+    "maps": 10,
+    "authors": 8
+   }
+  },
+  {
+   "a": "Aberration",
+   "b": "Grain",
+   "maps": 28,
+   "authors": 22,
+   "holdout": {
+    "maps": 8,
+    "authors": 6
+   }
+  },
+  {
+   "a": "Grayscale",
+   "b": "Grain",
+   "maps": 27,
+   "authors": 21,
+   "holdout": {
+    "maps": 7,
+    "authors": 6
+   }
+  },
+  {
+   "a": "Fisheye",
+   "b": "Grain",
+   "maps": 26,
+   "authors": 20,
+   "holdout": {
+    "maps": 6,
+    "authors": 5
+   }
+  },
+  {
+   "a": "VHS",
+   "b": "Grain",
+   "maps": 25,
+   "authors": 20,
+   "holdout": {
+    "maps": 6,
+    "authors": 5
+   }
+  },
+  {
+   "a": "GaussianBlur",
+   "b": "Grayscale",
+   "maps": 25,
+   "authors": 20,
+   "holdout": {
+    "maps": 5,
+    "authors": 4
+   }
+  }
+ ],
+ "triples": [
+  {
+   "f": [
+    "Aberration",
+    "Fisheye",
+    "Grayscale"
+   ],
+   "maps": 14,
+   "authors": 11
+  }
+ ],
+ "bloomAll": {
+  "intensity": {
+   "25": 100,
+   "50": 200,
+   "75": 300
+  },
+  "threshold": {
+   "25": 0,
+   "50": 10,
+   "75": 50
+  },
+  "withFilterShare": 0.55
+ },
+ "bloomWithFilter": {
+  "Aberration": {
+   "n": 40,
+   "intensity": {
+    "25": 150,
+    "50": 200,
+    "75": 300
+   },
+   "threshold": {
+    "25": 5,
+    "50": 20,
+    "75": 50
+   }
+  },
+  "Grayscale": {
+   "n": 3,
+   "intensity": {
+    "25": 500,
+    "50": 600,
+    "75": 700
+   },
+   "threshold": {
+    "25": 0,
+    "50": 0,
+    "75": 1
+   }
+  }
+ },
+ "bloomColor": {
+  "coloredShare": 0.4,
+  "sat": {
+   "10": 0.1,
+   "25": 0.3,
+   "50": 0.5,
+   "75": 0.7,
+   "90": 0.9
+  },
+  "val": {
+   "10": 0.5,
+   "25": 0.7,
+   "50": 0.9,
+   "75": 1,
+   "90": 1
+  }
+ },
+ "background": {
+  "maps": 110,
+  "authors": 55,
+  "n": 800,
+  "coloredShare": 0.7,
+  "val": {
+   "10": 0.02,
+   "25": 0.06,
+   "50": 0.12,
+   "75": 0.22,
+   "90": 0.45
+  },
+  "sat": {
+   "10": 0.2,
+   "25": 0.35,
+   "50": 0.55,
+   "75": 0.8,
+   "90": 1
+  },
+  "hueRelToBloom": {
+   "same": 0.45,
+   "complement": 0.15,
+   "other": 0.4,
+   "n": 300
+  },
+  "satColored": {
+   "10": 0.3,
+   "25": 0.4,
+   "50": 0.6,
+   "75": 0.85,
+   "90": 1
+  }
+ },
+ "trackColor": {
+  "maps": 115,
+  "authors": 58,
+  "n": 1500,
+  "val": {
+   "10": 0.55,
+   "25": 0.7,
+   "50": 0.9,
+   "75": 1,
+   "90": 1
+  },
+  "sat": {
+   "10": 0,
+   "25": 0.25,
+   "50": 0.5,
+   "75": 0.8,
+   "90": 1
+  },
+  "styleShare": {
+   "Standard": 0.25,
+   "Neon": 0.4,
+   "Minimal": 0.2,
+   "Basic": 0.15
+  },
+  "colorTypeShare": {
+   "Single": 0.8,
+   "Glow": 0.1,
+   "Stripes": 0.1
+  },
+  "hueRelToBloom": {
+   "same": 0.4,
+   "complement": 0.2,
+   "other": 0.15,
+   "neutral": 0.25,
+   "n": 400
+  },
+  "hueRelToBackground": {
+   "same": 0.35,
+   "complement": 0.2,
+   "other": 0.25,
+   "neutral": 0.2,
+   "n": 350
+  }
+ },
+ "hallOfMirrors": {
+  "maps": 90,
+  "authors": 45,
+  "longShare": 0.3,
+  "withLongFilterShare": 0.6,
+  "durSec": {
+   "25": 4,
+   "50": 10,
+   "75": 25
+  },
+  "probSuggested": 0.2
+ },
+ "pointEvents": {
+  "ScreenTile": {
+   "maps": 50,
+   "authors": 28,
+   "durBeats": {
+    "25": 1.5,
+    "50": 10,
+    "75": 80
+   },
+   "durSec": {
+    "25": 0.25,
+    "50": 0.5,
+    "75": 1
+   },
+   "values": {
+    "flip": 0.5,
+    "squash": 0.3,
+    "nudge": 0.2
+   },
+   "durBeatsShort": {
+    "25": 0.33,
+    "50": 1,
+    "75": 2
+   },
+   "topValues": [
+    {
+     "v": "[-1,-1]",
+     "maps": 10
+    },
+    {
+     "v": "[1,1]",
+     "maps": 8
+    },
+    {
+     "v": "[2,2]",
+     "maps": 4
+    },
+    {
+     "v": "[0.5,1]",
+     "maps": 3
+    }
+   ]
+  },
+  "SetFrameRate": {
+   "maps": 20,
+   "authors": 12,
+   "durBeats": {
+    "25": 1,
+    "50": 2,
+    "75": 4
+   },
+   "durSec": {
+    "25": 0.5,
+    "50": 1,
+    "75": 2
+   },
+   "values": {
+    "frameRate": {
+     "25": 8,
+     "50": 12,
+     "75": 15
+    }
+   }
+  },
+  "ScreenScroll": {
+   "maps": 25,
+   "authors": 15,
+   "durBeats": {
+    "25": 1,
+    "50": 2,
+    "75": 4
+   },
+   "durSec": {
+    "25": 0.5,
+    "50": 1,
+    "75": 2
+   },
+   "values": {
+    "x": {
+     "25": -2,
+     "50": 0,
+     "75": 2
+    },
+    "y": {
+     "25": 0,
+     "50": 1,
+     "75": 3
+    }
+   }
+  }
+ },
+ "derive": {
+  "bgValMax": 0.3,
+  "bgValRange": [
+   0.05,
+   0.25
+  ],
+  "trackRel": {
+   "same": 0.45,
+   "complement": 0.2,
+   "neutral": 0.35
+  },
+  "note": "테스트용: 배경 명도 0.05~0.25(상한 0.3), 트랙 관계 same/complement/neutral 비율; 배경 채도 bgSatRange, 트랙 명도/채도 trackValRange/trackSatRange",
+  "bgSatRange": [
+   0.4,
+   0.9
+  ],
+  "trackValRange": [
+   0.75,
+   1
+  ],
+  "trackSatRange": [
+   0.3,
+   0.8
+  ]
+ },
+ "groups": {
+  "pastel": {
+   "filters": [
+    "Grain",
+    "Fisheye",
+    "Aberration"
+   ],
+   "filterIntensity": {
+    "Grain": [
+     25,
+     40
+    ],
+    "Fisheye": [
+     47,
+     50
+    ]
+   },
+   "filterBasis": {
+    "Grain": "db",
+    "Fisheye": "default"
+   },
+   "bloom": {
+    "intensity": [
+     40,
+     120
+    ],
+    "threshold": [
+     20,
+     60
+    ]
+   },
+   "bg": {
+    "val": [
+     0.82,
+     0.95
+    ],
+    "sat": [
+     0.15,
+     0.4
+    ]
+   },
+   "track": {
+    "val": [
+     0.3,
+     0.6
+    ],
+    "sat": [
+     0,
+     0.5
+    ],
+    "valMinusBg": [
+     -0.6,
+     -0.3
+    ]
+   },
+   "basis": "db",
+   "note": "테스트용 파스텔"
+  },
+  "flat": {
+   "filters": [
+    "Grayscale",
+    "Grain",
+    "Aberration",
+    "GaussianBlur"
+   ],
+   "avoid": [
+    "GaussianBlur"
+   ],
+   "bloom": {
+    "intensity": [
+     0,
+     40
+    ],
+    "threshold": [
+     40,
+     80
+    ]
+   },
+   "bg": {
+    "val": [
+     0.55,
+     0.8
+    ],
+    "sat": [
+     0.5,
+     0.9
+    ]
+   },
+   "track": {
+    "val": [
+     0,
+     0.2
+    ],
+    "sat": [
+     0,
+     0.4
+    ]
+   },
+   "basis": "default",
+   "note": "테스트용 플랫"
+  },
+  "odd": {
+   "filters": [
+    "VHS",
+    "Glitch",
+    "Invert",
+    "Aberration"
+   ],
+   "filterIntensity": {
+    "Aberration": [
+     60,
+     77
+    ]
+   },
+   "bloom": {
+    "intensity": [
+     100,
+     300
+    ],
+    "threshold": [
+     5,
+     40
+    ]
+   },
+   "bg": {
+    "val": [
+     0.1,
+     0.35
+    ],
+    "sat": [
+     0.8,
+     1
+    ]
+   },
+   "track": null,
+   "basis": "db",
+   "note": "테스트용 특이"
+  }
+ },
+ "filterCount": {
+  "dist": {
+   "0": 0.18,
+   "1": 0.32,
+   "2": 0.3,
+   "3": 0.14,
+   "4+": 0.06
+  },
+  "holdout": {
+   "0": 0.2,
+   "1": 0.3,
+   "2": 0.3,
+   "3": 0.14,
+   "4+": 0.06
+  },
+  "mode": 1,
+  "rareFrom": 4,
+  "maps": 200,
+  "authors": 120,
+  "note": "테스트용: 동시에 켜진 긴 필터 개수, 맵 1/n 가중"
+ },
+ "randomLevels": {
+  "1": {
+   "pairMinAuthors": 24,
+   "intensityQ": [
+    40,
+    60
+   ],
+   "trackRel": {
+    "same": 0.5,
+    "complement": 0,
+    "neutral": 0.5
+   },
+   "homProb": 0,
+   "allowUnpaired": false,
+   "allowPointLong": false,
+   "colorRel": "same",
+   "note": "테스트용 1"
+  },
+  "2": {
+   "pairMinAuthors": 20,
+   "intensityQ": [
+    25,
+    75
+   ],
+   "trackRel": null,
+   "homProb": null,
+   "allowUnpaired": false,
+   "allowPointLong": false,
+   "colorRel": "derive",
+   "note": "테스트용 2"
+  },
+  "3": {
+   "pairMinAuthors": 5,
+   "intensityQ": [
+    10,
+    90
+   ],
+   "trackRel": null,
+   "homProb": null,
+   "allowUnpaired": false,
+   "allowPointLong": false,
+   "colorRel": "derive",
+   "note": "테스트용 3"
+  },
+  "4": {
+   "pairMinAuthors": 5,
+   "intensityQ": [
+    10,
+    90
+   ],
+   "trackRel": {
+    "same": 0.2,
+    "complement": 0.4,
+    "neutral": 0.1,
+    "other": 0.3
+   },
+   "homProb": 0.3,
+   "allowUnpaired": true,
+   "allowPointLong": false,
+   "colorRel": "wide",
+   "note": "테스트용 4"
+  },
+  "5": {
+   "pairMinAuthors": 0,
+   "intensityQ": [
+    0,
+    100
+   ],
+   "trackRel": {
+    "same": 0.25,
+    "complement": 0.25,
+    "neutral": 0.25,
+    "other": 0.25
+   },
+   "homProb": 0.4,
+   "allowUnpaired": true,
+   "allowPointLong": true,
+   "colorRel": "any",
+   "note": "테스트용 5"
+  }
+ },
+ "pairsLoose": [
+  {
+   "a": "Fisheye",
+   "b": "Grayscale",
+   "maps": 12,
+   "authors": 9
+  },
+  {
+   "a": "VHS",
+   "b": "Aberration",
+   "maps": 8,
+   "authors": 6
+  },
+  {
+   "a": "GaussianBlur",
+   "b": "Grain",
+   "maps": 7,
+   "authors": 5
+  },
+  {
+   "a": "Grayscale",
+   "b": "VHS",
+   "maps": 5,
+   "authors": 3
+  }
+ ]
+}

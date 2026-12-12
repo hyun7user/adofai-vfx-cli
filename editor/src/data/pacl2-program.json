@@ -1,0 +1,201 @@
+{
+  "about": "PACL2 2.5.501 Program 이벤트의 스크립트 언어 정리. 출처: PACL2.dll 디컴파일(ProgramInterpreterUtil, Command, Tokens.*, Methods.*)과 localization/Korean.json 오류 문구. 이름·규칙만 적었고 코드는 옮기지 않았다. 구조: field(코드가 든 필드), modes(High/Low), high(고수준 문법: lexical, statements, operators, literals, unsupported), low(저수준 명령표), values(값 종류), functions(내장 함수: name, args[{name,type,nullable,note}], argCount, returns, desc), errors(오류 키, 발생 시점, 원인), examples(직접 쓴 예). 실제 레벨에서 Program 예시는 찾지 못했다(notes/pacl2-events.md).",
+  "version": "2.5.501",
+  "field": "script",
+  "modeField": "programType",
+  "modes": {
+    "High": "고수준(기본). 식과 함수 호출을 ';'로 끝나는 문장으로 쓴다. 조건문·반복문 없음.",
+    "Low": "저수준. 한 줄에 명령 하나, 스택 기계 + 라벨 점프. 조건·반복은 여기서만 가능."
+  },
+  "lifecycle": "레벨 재생 준비(PrepVfx) 때 컴파일, 타일 도착(angleOffset 반영) 때마다 처음부터 실행. 컴파일 오류는 저장해 두었다가 실행 시점에 보고. 오류 알림 팝업('<문구> (N번 타일, M번 줄)')은 자동 플레이(RDC.auto)일 때만 뜬다. 실행 중 오류가 나면 그 지점에서 프로그램이 멈추고, 이미 실행된 함수 효과는 남는다.",
+  "values": {
+    "number": "float(32비트). 정수 인자는 소수부를 버려 변환.",
+    "string": "\"...\" 문자열. 함수의 문자열·enum 인자에만 쓸 수 있다.",
+    "bool": "true / false. 함수의 bool 인자용.",
+    "null": "null. nullable 인자에서 '바꾸지 않음'.",
+    "floatArray": "[a, b, ...] 숫자만 담는 배열. 원소는 숫자로 계산되어야 한다(문자열·배열 중첩 불가).",
+    "globalVariable": "'_'로 시작하지 않는 이름. SetVariable 등과 공유하는 레벨 전역 변수(float만 저장). 읽기 전에 값이 있어야 한다.",
+    "localVariable": "'_'로 시작하는 이름. 이 실행 안에서만 살며 숫자·문자열·bool·null·배열 무엇이든 담는다. 실행이 끝나면 사라진다.",
+    "tag": "{이름} 형태. 판정 태그 값(float)을 읽는다. 이름은 pacl2.json variables.tags의 OperandTagType 이름(대소문자 구분), 예: {PerfectCombo}, {MissCount}, {Fps}."
+  },
+  "high": {
+    "lexical": {
+      "statementEnd": "';' 로 문장을 끝낸다. 마지막 문장에도 필요(없으면 semicolonMissing). 줄바꿈은 문장 구분이 아니다.",
+      "whitespace": "문자열 밖의 공백·탭·줄바꿈은 완전히 무시된다. 따라서 'a b' 는 이름 'ab' 가 된다.",
+      "comment": "줄의 첫 글자(앞에 공백 없이)가 '#' 이면 그 줄 끝까지 주석. 줄 중간의 '#' 은 주석이 아니다(인식 안 되는 문자로 버려짐).",
+      "identifierChars": "영문자, 숫자, '_', '.', '{', '}', '\"' 가 이어지면 한 토큰. 그 토큰이 float로 읽히면 숫자, '\"'로 시작하면 문자열, '{'로 시작하면 태그, null/true/false 는 상수, 나머지는 변수 이름.",
+      "numbers": "float.TryParse(현재 문화권)로 읽는다: 1, 0.5, .5, 1e3, NaN, Infinity 모두 숫자. 음수는 단항 '-' 로 만든다. 문화권이 소수점에 ','를 쓰면 깨질 수 있음(unknown, 한국어 환경은 '.').",
+      "strings": "\"...\". 안의 공백은 유지. '\\\"' 는 문자열을 닫지 않지만 역슬래시가 그대로 남는다(이스케이프 해석 없음).",
+      "unknownChars": "위 문자와 연산자 외의 문자(예: '!', '&', '|', '<' 단독)는 오류 없이 무시된다. '<' 는 아래 'lessThanBug' 참고."
+    },
+    "statements": {
+      "assignment": "이름 = 식;   (전역 변수에는 숫자만 넣을 수 있음. '_지역'은 아무 값)",
+      "call": "함수이름(인자, ...);   함수 이름과 '(' 사이 공백 허용. 반환값이 있는 함수는 식 안에서 쓴다.",
+      "expression": "값을 남기는 식만 단독 문장으로 쓰면 그 값이 스택에 남아 뒤의 함수 호출이 잘못 가져갈 수 있다. 피할 것.",
+      "chainedAssignment": "a = b = 1; 은 지원 안 됨(대입은 값을 남기지 않는다)."
+    },
+    "operators": [
+      { "symbol": "-", "kind": "unary", "precedence": 1, "assoc": "right", "desc": "부호 반전(식 처음, 연산자·'('·'['·','·'=' 바로 뒤의 '-')" },
+      { "symbol": "*", "kind": "binary", "precedence": 2, "assoc": "left", "desc": "곱하기" },
+      { "symbol": "/", "kind": "binary", "precedence": 2, "assoc": "left", "desc": "나누기(float, 0으로 나누면 Infinity/NaN)" },
+      { "symbol": "%", "kind": "binary", "precedence": 2, "assoc": "left", "desc": "나머지(C# 규칙, 부호는 왼쪽)" },
+      { "symbol": "+", "kind": "binary", "precedence": 3, "assoc": "left", "desc": "더하기(숫자만, 문자열 연결 없음)" },
+      { "symbol": "-", "kind": "binary", "precedence": 3, "assoc": "left", "desc": "빼기" },
+      { "symbol": "=", "kind": "assign", "desc": "대입. 왼쪽은 변수 이름이어야 함(invalidSetTarget)" },
+      { "symbol": "( )", "kind": "group/call", "desc": "묶기, 또는 이름 바로 뒤면 함수 호출" },
+      { "symbol": "[ ]", "kind": "array", "desc": "숫자 배열 [a,b]. 빈 배열 [] 가능" },
+      { "symbol": ",", "kind": "separator", "desc": "인자·원소 구분" },
+      { "symbol": ";", "kind": "end", "desc": "문장 끝" }
+    ],
+    "precedenceNote": "숫자가 작을수록 먼저 계산. 즉 단항 - > * / % > + -.",
+    "comparisons": {
+      "symbols": [">=", "<=", "==", "!=", ">"],
+      "status": "unusable",
+      "note": "고수준에서도 토큰으로는 인식되지만 대상 라벨이 없다. 실행하면 두 값을 꺼내 비교만 하고 아무것도 남기지 않으며, 참이면 내부 예외(라벨 null)로 프로그램이 멈추고 로그에만 남는다. 조건 분기는 저수준(jl/jg/je 등)이나 CompareVariable 이벤트를 쓸 것.",
+      "lessThanBug": "Smaller 연산자의 기호가 '>'로 잘못 정의돼 있어 '<' 한 글자는 인식되지 않고 무시된다('<=' 는 인식)."
+    },
+    "unsupported": ["if / else", "while / for / 반복", "사용자 함수 정의", "문자열 연결", "논리 연산(&&, ||, !)", "배열 인덱싱(a[0])", "블록 주석, 줄 중간 주석"],
+    "keywords": ["null", "true", "false"]
+  },
+  "low": {
+    "lexical": "줄 단위. 앞뒤 공백 제거 후 빈 줄이나 ';'로 시작하는 줄은 주석. 나머지는 스페이스(탭은 아님)로 나눈 '명령 피연산자...'. 피연산자 하나는 공백 없는 한 단어(따라서 공백 든 문자열은 불가). 피연산자 해석은 고수준과 같다(숫자/\"문자열\"/{태그}/null/true/false/변수).",
+    "label": "'이름:' 한 단어 줄은 라벨. 같은 라벨 두 번이면 duplicateLabelDeclaration(실행 시).",
+    "opcodes": [
+      { "op": "push", "args": "값", "desc": "값을 스택에 넣는다" },
+      { "op": "pop", "args": "변수", "desc": "스택 맨 위를 꺼내 변수에 넣는다" },
+      { "op": "mov", "args": "변수 값", "desc": "값을 변수에 바로 넣는다" },
+      { "op": "add", "args": "", "desc": "두 개 꺼내 더한 값을 넣는다(아래+위)" },
+      { "op": "sub", "args": "", "desc": "아래-위" },
+      { "op": "mul", "args": "", "desc": "곱" },
+      { "op": "div", "args": "", "desc": "아래/위" },
+      { "op": "mod", "args": "", "desc": "아래%위" },
+      { "op": "neg", "args": "", "desc": "맨 위 부호 반전" },
+      { "op": "arr", "args": "n(정수)", "desc": "숫자 n개를 꺼내 배열 하나로 넣는다(먼저 넣은 것이 0번)" },
+      { "op": "fparr", "args": "n(정수)", "desc": "null n개짜리 인자 배열을 넣는다" },
+      { "op": "fppopi", "args": "i(정수)", "desc": "값 하나를 꺼내 그 아래 인자 배열의 i번에 넣는다" },
+      { "op": "fpmovi", "args": "i(정수) 값", "desc": "맨 위 인자 배열의 i번에 값을 넣는다" },
+      { "op": "call", "args": "함수이름", "desc": "맨 위가 인자 배열이면 그것을 인자로, 아니면 함수 인자 수만큼 꺼내 호출. 반환값은 스택에 넣는다" },
+      { "op": "jmp", "args": "라벨", "desc": "무조건 이동" },
+      { "op": "je", "args": "라벨", "desc": "두 개 꺼내 아래==위이면 이동" },
+      { "op": "jl", "args": "라벨", "desc": "아래<위이면 이동" },
+      { "op": "jle", "args": "라벨", "desc": "아래<=위이면 이동" },
+      { "op": "jg", "args": "라벨", "desc": "아래>위이면 이동" },
+      { "op": "jge", "args": "라벨", "desc": "아래>=위이면 이동" }
+    ],
+    "missing": "jne(같지 않으면 이동)는 없다. je로 건너뛰는 식으로 쓴다."
+  },
+  "functions": [
+    { "name": "MoveCamera", "argCount": { "min": 6, "max": 6 }, "returns": null,
+      "args": [
+        { "name": "duration", "type": "number", "nullable": false, "note": "박" },
+        { "name": "ease", "type": "enum:Ease", "nullable": false, "note": "문자열, 예 \"Linear\"" },
+        { "name": "relativeTo", "type": "enum:CamMovementType", "nullable": true, "values": ["Player", "Tile", "Global", "LastPosition", "LastPositionNoRotation"] },
+        { "name": "position", "type": "array[2]", "nullable": true, "note": "타일 단위" },
+        { "name": "rotation", "type": "number", "nullable": true, "note": "도" },
+        { "name": "zoom", "type": "number", "nullable": true, "note": "% (100=기본)" }
+      ],
+      "desc": "MoveCamera 이벤트와 같은 카메라 이동을 즉석에서 한 번 실행한다. null 인자는 바꾸지 않음." },
+    { "name": "MoveTrack", "argCount": { "min": 9, "max": 9 }, "returns": null,
+      "args": [
+        { "name": "startTile", "type": "int", "nullable": false, "note": "절대 타일 번호(0부터)" },
+        { "name": "endTile", "type": "int", "nullable": false, "note": "절대 타일 번호. start보다 작으면 서로 바꿈" },
+        { "name": "gapLength", "type": "int", "nullable": false, "note": "건너뛸 타일 수(0=모두)" },
+        { "name": "duration", "type": "number", "nullable": false, "note": "박" },
+        { "name": "ease", "type": "enum:Ease", "nullable": false },
+        { "name": "position", "type": "array[2]", "nullable": true, "note": "타일 단위" },
+        { "name": "rotation", "type": "number", "nullable": true },
+        { "name": "scale", "type": "array[2]", "nullable": true, "note": "%" },
+        { "name": "opacity", "type": "number", "nullable": true, "note": "%" }
+      ],
+      "desc": "타일 범위를 MoveTrack처럼 움직인다. 범위는 상대(ThisTile 기준)가 아니라 절대 번호." },
+    { "name": "MoveDecorations", "argCount": { "min": 19, "max": 19 }, "returns": null,
+      "args": [
+        { "name": "tag", "type": "string", "nullable": false, "note": "장식 태그, 공백으로 여러 개" },
+        { "name": "duration", "type": "number", "nullable": false, "note": "박" },
+        { "name": "ease", "type": "enum:Ease", "nullable": false },
+        { "name": "visible", "type": "bool", "nullable": true },
+        { "name": "relativeTo", "type": "enum:DecPlacementType", "nullable": true, "values": ["Tile", "Global", "RedPlanet", "BluePlanet", "GreenPlanet", "Camera", "CameraAspect", "LastPosition"] },
+        { "name": "decorationImage", "type": "string", "nullable": true },
+        { "name": "positionOffset", "type": "array[2]", "nullable": true, "note": "타일 단위, 원소 NaN = 그 축 유지" },
+        { "name": "pivotOffset", "type": "array[2]", "nullable": true, "note": "타일 단위, 원소 NaN = 그 축 유지" },
+        { "name": "rotationOffset", "type": "number", "nullable": true },
+        { "name": "scale", "type": "array[2]", "nullable": true, "note": "%" },
+        { "name": "color", "type": "array[4]", "nullable": true, "note": "r,g,b,a 0~1 실수(16진 문자열 아님)" },
+        { "name": "opacity", "type": "number", "nullable": true, "note": "%" },
+        { "name": "depth", "type": "int", "nullable": true },
+        { "name": "parallax", "type": "array", "nullable": true, "note": "버그: 길이 0 배열만 형식 검사를 통과하고 그러면 실행 오류가 난다. 사실상 null만 쓸 수 있음" },
+        { "name": "parallaxOffset", "type": "array", "nullable": true, "note": "parallax와 같은 버그. 사실상 null만" },
+        { "name": "maskingType", "type": "enum:MaskingType", "nullable": true, "values": ["None", "Mask", "VisibleInsideMask", "VisibleOutsideMask"] },
+        { "name": "useMaskingDepth", "type": "bool", "nullable": true },
+        { "name": "maskingFrontDepth", "type": "int", "nullable": true },
+        { "name": "maskingBackDepth", "type": "int", "nullable": true }
+      ],
+      "desc": "태그 장식들을 MoveDecorations 이벤트처럼 즉석에서 움직인다. null 인자는 바꾸지 않음." },
+    { "name": "MoveDecorations2", "argCount": { "min": 20, "max": 20 }, "returns": null,
+      "args": "MoveDecorations의 19개 + 20번째 imageSmoothing(bool, nullable)",
+      "desc": "MoveDecorations에 이미지 스무딩 인자를 더한 판." },
+    { "name": "Execute", "argCount": { "min": 1, "max": 1 }, "returns": null,
+      "args": [ { "name": "eventTag", "type": "string", "nullable": false, "note": "공백으로 여러 태그" } ],
+      "desc": "레벨 전체에서 eventTag가 겹치는 이벤트를 곧바로(대상 angleOffset 반영) 실행한다. 실행된 대상은 이후 스스로 실행되지 않는다." },
+    { "name": "Random", "argCount": { "min": 0, "max": 0 }, "returns": "number", "args": [], "desc": "0 이상 1 미만 난수(시드 지정 불가, 매번 다름)." },
+    { "name": "Min", "argCount": { "min": 2, "max": 2 }, "returns": "number", "args": [ { "name": "a", "type": "number" }, { "name": "b", "type": "number" } ], "desc": "둘 중 작은 값." },
+    { "name": "Max", "argCount": { "min": 2, "max": 2 }, "returns": "number", "args": [ { "name": "a", "type": "number" }, { "name": "b", "type": "number" } ], "desc": "둘 중 큰 값." },
+    { "name": "Pow", "argCount": { "min": 2, "max": 2 }, "returns": "number", "args": [ { "name": "base", "type": "number" }, { "name": "exp", "type": "number" } ], "desc": "거듭제곱 base^exp." },
+    { "name": "TileNum", "argCount": { "min": 0, "max": 0 }, "returns": "number", "args": [], "desc": "이 Program 이벤트가 놓인 타일 번호." },
+    { "name": "EntryAngle", "argCount": { "min": 0, "max": 0 }, "returns": "number", "args": [], "desc": "이 타일의 들어오는 각도(도)." },
+    { "name": "ExitAngle", "argCount": { "min": 0, "max": 0 }, "returns": "number", "args": [], "desc": "이 타일의 나가는 각도(도)." }
+  ],
+  "functionRules": {
+    "names": "대소문자 구분. 위 12개 말고는 methodNotFound(컴파일 시).",
+    "argCount": "고수준은 인자 개수를 컴파일 때 검사하지 않는다. 실행 때 함수가 정해진 개수만큼 스택에서 꺼내므로, 모자라면 operandMissing, 남으면 오류 없이 앞 값이 엉뚱하게 쓰일 수 있다. parameterCountMismatch는 저수준 인자 배열(fparr) 길이가 다를 때만. 편집 도구에서 직접 개수를 검사할 것.",
+    "types": "number 인자에 숫자 아닌 값, enum 인자에 문자열 아닌 값 -> methodParameterTypeMismatch. enum 문자열이 이름에 없으면 enumValueNotFound(대소문자 구분, 숫자 문자열 \"3\"은 받음). nullable 아닌 인자에 null -> null 오류. array[n]은 길이가 정확히 n이어야 함.",
+    "units": "position·pivot·parallaxOffset은 타일 크기를 곱해 쓰므로 타일 단위, scale·opacity·zoom은 %(100으로 나눔), duration은 박(crotchet 곱)."
+  },
+  "errors": [
+    { "key": "parenthesesNotMatch", "when": "compile", "ko": "소괄호 짝이 맞지 않습니다." },
+    { "key": "bracketNotMatch", "when": "compile", "ko": "대괄호 짝이 맞지 않습니다." },
+    { "key": "semicolonMissing", "when": "compile", "ko": ";이 필요합니다." },
+    { "key": "methodNotFound", "when": "compile", "ko": "함수를 찾을 수 없습니다." },
+    { "key": "operandMissing", "when": "compile/run", "ko": "피연산자가 누락됐습니다.", "cause": "연산자 자리 잘못, 저수준 피연산자 빠짐, 실행 시 스택 부족" },
+    { "key": "operandTypeMismatch", "when": "compile(low)/run", "ko": "피연산자 값 유형이 일치하지 않습니다.", "cause": "숫자 자리에 문자열·배열 등, 저수준에서 변수 자리에 다른 것" },
+    { "key": "unknownOpCode", "when": "compile(low)", "ko": "알 수 없는 명령입니다." },
+    { "key": "invalidSetTarget", "when": "run", "ko": "설정하려는 값은 변수가 아닙니다." },
+    { "key": "variableInitialize", "when": "run", "ko": "사용하려는 변수가 초기화되지 않았습니다." },
+    { "key": "tagNotFound", "when": "run", "ko": "태그를 찾을 수 없습니다.", "cause": "{이름} 이 OperandTagType에 없음" },
+    { "key": "floatParseFailed", "when": "run", "ko": "주어진 값을 실수로 변환할 수 없습니다", "cause": "값으로 쓸 수 없는 토큰" },
+    { "key": "parameterCountMismatch", "when": "run", "ko": "함수 인자 개수가 맞지 않습니다." },
+    { "key": "methodParameterTypeMismatch", "when": "run", "ko": "함수 인자 타입이 일치하지 않습니다." },
+    { "key": "enumValueNotFound", "when": "run", "ko": "지정된 열거형 값을 찾을 수 없습니다." },
+    { "key": "null", "when": "run", "ko": "개체 참조가 개체의 인스턴스로 설정되지 않았습니다.", "cause": "null 불가 인자에 null" },
+    { "key": "labelNotFound", "when": "run", "ko": "라벨을 찾을 수 없습니다" },
+    { "key": "duplicateLabelDeclaration", "when": "run", "ko": "라벨 선언 중복" },
+    { "key": "stackEmpty", "when": "run", "ko": "스택이 비어있습니다." },
+    { "key": "paramArrayExpected", "when": "run", "ko": "요소가 인자 배열이 아닙니다." },
+    { "key": "arrayIndexOutOfRange", "when": "run", "ko": "인덱스가 배열의 범위를 초과했습니다." },
+    { "key": "invalidTokenToProcess", "when": "run", "ko": "잘못된 토큰이 삽입되었습니다." },
+    { "key": "arrayTypeNotMatch", "when": "never", "ko": "배열의 타입이 일치하지 않습니다.", "cause": "지역화 문구만 있고 2.5.501 코드에서 던지는 곳 없음" }
+  ],
+  "errorKeyPrefix": "editor.pacl2.Program.error.",
+  "examples": [
+    {
+      "title": "카메라를 타일 번호에 따라 조금씩 돌리기 (High)",
+      "programType": "High",
+      "script": "# 타일마다 3도씩 더 기울인다\n_r = TileNum() * 3;\nMoveCamera(0.5, \"OutCubic\", null, null, _r, null);"
+    },
+    {
+      "title": "판정 태그로 장식 투명도 바꾸기 (High)",
+      "programType": "High",
+      "script": "# 놓친 수가 많을수록 경고 장식이 진해진다\nalpha = Min({MissCount} * 20, 100);\nMoveDecorations(\"warn\", 1, \"Linear\", null, null, null, null, null, null, null, null, alpha, null, null, null, null, null, null, null);"
+    },
+    {
+      "title": "전역 카운터 올리고 태그 이벤트 실행 (High)",
+      "programType": "High",
+      "script": "hits = 0;\nhits = hits + 1;\nExecute(\"flashA flashB\");"
+    },
+    {
+      "title": "반복으로 트랙 4구간 띄우기 (Low)",
+      "programType": "Low",
+      "script": "; _i = 0 부터 3 까지\nmov _i 0\nloop:\npush _i\npush 4\njge done\npush _i\npush 10\nmul\npop _s\npush _s\npush _s\npush 9\nadd\npush 0\npush 1\npush \"OutSine\"\npush 0\npush 0.5\narr 2\npush null\npush null\npush null\ncall MoveTrack\npush _i\npush 1\nadd\npop _i\njmp loop\ndone:"
+    }
+  ]
+}

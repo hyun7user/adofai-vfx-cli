@@ -1,0 +1,1821 @@
+{
+ "version": 1,
+ "source": {
+  "class": "full",
+  "fastBpmMin": 180,
+  "maps": 115,
+  "authors": 59,
+  "note": "곡 BPM = music_bpm(없으면 level_bpm). 풀이펙 205맵 곡 BPM p25/p50/p75/p90 152/200/240/261. 170~179 에 맵이 적고(13) 180 부터 몰려 있어 180 이상을 빠른(브레이크코어 성격) 무리로, 160 미만을 느린 기준선으로 둔다(사이는 뺌). drop 이 16박 이상인 맵만. train 83 · holdout 32맵, 느린 기준선 58맵. 박 = 곡 BPM 박. lift = 같은 맵 drop 밖 대비(liftSlow = 느린 BPM drop 대비), 맵 평균 비율(양수 p95 로 자름). basis: db = train 맵 ≥ 20·제작자 ≥ 8·holdout 맵 ≥ 6·lift 방향이 holdout·제작자 상한 3 에서 같음, weak = 맵 ≥ 10·제작자 ≥ 5, 그 밑 default.",
+  "slowBpmMax": 160,
+  "slowMaps": 58,
+  "trainMaps": 83,
+  "holdoutMaps": 32,
+  "shortBeats": {
+   "Flash": 2,
+   "ShakeScreen": 2,
+   "MoveCamera": 1,
+   "SetFilter": 1,
+   "HallOfMirrors": 2,
+   "ScreenTile": 2,
+   "SetFrameRate": 2,
+   "CustomBackground": 2
+  },
+  "beatUnit": "song",
+  "generated": "editor/tools/gen-accent-stats.mjs"
+ },
+ "accents": {
+  "Flash": {
+   "maps": 73,
+   "authors": 41,
+   "perBeat": {
+    "25": 0.022,
+    "50": 0.051,
+    "75": 0.172,
+    "90": 0.284
+   },
+   "durBeats": {
+    "25": 0.5,
+    "50": 1,
+    "75": 2
+   },
+   "beatPos": {
+    "onBeat": 0.739,
+    "half": 0.125,
+    "quarter": 0.071,
+    "other": 0.065
+   },
+   "value": {
+    "opacity": {
+     "10": 0,
+     "25": 6,
+     "50": 25,
+     "75": 70,
+     "90": 100
+    },
+    "endOpacity": {
+     "10": 0,
+     "25": 0,
+     "50": 0,
+     "75": 40,
+     "90": 80
+    }
+   },
+   "holdout": {
+    "maps": 25,
+    "authors": 17,
+    "perBeatP50": 0.04,
+    "lift": 2.137,
+    "sameDirection": true
+   },
+   "lift": 1.894,
+   "basis": "db",
+   "useShare": 0.88,
+   "liftSlow": 0.383,
+   "liftSlowSec": 0.585,
+   "liftCap3": 2.093,
+   "liftSlowCap3": 0.391,
+   "topAuthorShare": 0.164,
+   "shortMaxBeats": 2
+  },
+  "ShakeScreen": {
+   "maps": 46,
+   "authors": 28,
+   "perBeat": {
+    "25": 0.012,
+    "50": 0.022,
+    "75": 0.048,
+    "90": 0.154
+   },
+   "durBeats": {
+    "25": 0.5,
+    "50": 1,
+    "75": 1.5
+   },
+   "beatPos": {
+    "onBeat": 0.715,
+    "half": 0.146,
+    "quarter": 0.055,
+    "other": 0.084
+   },
+   "value": {
+    "strength": {
+     "10": 1,
+     "25": 25,
+     "50": 40,
+     "75": 100,
+     "90": 166
+    },
+    "intensity": {
+     "10": 1,
+     "25": 100,
+     "50": 200,
+     "75": 400,
+     "90": 500
+    }
+   },
+   "holdout": {
+    "maps": 19,
+    "authors": 14,
+    "perBeatP50": 0.082,
+    "lift": 3.846,
+    "sameDirection": true
+   },
+   "lift": 2.293,
+   "basis": "db",
+   "useShare": 0.554,
+   "liftSlow": 0.271,
+   "liftSlowSec": 0.257,
+   "liftCap3": 1.677,
+   "liftSlowCap3": 0.31,
+   "topAuthorShare": 0.152,
+   "shortMaxBeats": 2
+  },
+  "MoveCamera": {
+   "maps": 81,
+   "authors": 45,
+   "perBeat": {
+    "25": 0.14,
+    "50": 0.396,
+    "75": 0.767,
+    "90": 1.296
+   },
+   "durBeats": {
+    "25": 0,
+    "50": 0.25,
+    "75": 0.75
+   },
+   "beatPos": {
+    "onBeat": 0.599,
+    "half": 0.196,
+    "quarter": 0.119,
+    "other": 0.086
+   },
+   "value": {
+    "zoomDelta": {
+     "10": 0,
+     "25": 0.1,
+     "50": 0.2,
+     "75": 0.389,
+     "90": 0.875
+    },
+    "rotation": {
+     "10": 0,
+     "25": 0,
+     "50": 1,
+     "75": 6,
+     "90": 15
+    }
+   },
+   "holdout": {
+    "maps": 29,
+    "authors": 19,
+    "perBeatP50": 0.384,
+    "lift": 2.635,
+    "sameDirection": true
+   },
+   "lift": 4.325,
+   "basis": "db",
+   "useShare": 0.976,
+   "liftSlow": 0.543,
+   "liftSlowSec": 0.685,
+   "liftCap3": 4.895,
+   "liftSlowCap3": 0.531,
+   "topAuthorShare": 0.173,
+   "shortMaxBeats": 1
+  },
+  "SetFilter": {
+   "maps": 55,
+   "authors": 35,
+   "perBeat": {
+    "25": 0.018,
+    "50": 0.059,
+    "75": 0.123,
+    "90": 0.235
+   },
+   "durBeats": {
+    "25": 0.499,
+    "50": 0.94,
+    "75": 1
+   },
+   "beatPos": {
+    "onBeat": 0.724,
+    "half": 0.155,
+    "quarter": 0.058,
+    "other": 0.063
+   },
+   "value": {
+    "intensity": {
+     "10": 35,
+     "25": 100,
+     "50": 200,
+     "75": 1000,
+     "90": 66666
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 0.5,
+     "75": 1,
+     "90": 2
+    },
+    "filterShare": {
+     "GaussianBlur": 0.278,
+     "Waves": 0.225,
+     "Grayscale": 0.098,
+     "LightWater": 0.074,
+     "Glitch": 0.056,
+     "Contrast": 0.041,
+     "BlurFocus": 0.03,
+     "Neon": 0.029,
+     "Sharpen": 0.023,
+     "Static": 0.023,
+     "Blur": 0.021,
+     "Compression": 0.019
+    }
+   },
+   "holdout": {
+    "maps": 14,
+    "authors": 11,
+    "perBeatP50": 0.052,
+    "lift": 2.213,
+    "sameDirection": true
+   },
+   "lift": 2.442,
+   "basis": "db",
+   "useShare": 0.663,
+   "liftSlow": 0.491,
+   "liftSlowSec": 0.612,
+   "liftCap3": 2.367,
+   "liftSlowCap3": 0.535,
+   "topAuthorShare": 0.127,
+   "shortMaxBeats": 1
+  },
+  "HallOfMirrors": {
+   "maps": 5,
+   "authors": 4,
+   "perBeat": {
+    "25": 0.001,
+    "50": 0.001,
+    "75": 0.002,
+    "90": 0.006
+   },
+   "durBeats": {
+    "25": 1,
+    "50": 1,
+    "75": 1.193
+   },
+   "beatPos": {
+    "onBeat": 0.667,
+    "half": 0,
+    "quarter": 0.111,
+    "other": 0.222
+   },
+   "value": {},
+   "holdout": {
+    "maps": 2,
+    "authors": 2,
+    "perBeatP50": 0.001,
+    "lift": 1.385,
+    "sameDirection": false
+   },
+   "lift": 0.837,
+   "basis": "default",
+   "useShare": 0.06,
+   "liftSlow": 0.663,
+   "liftSlowSec": 1.454,
+   "liftCap3": 0.61,
+   "liftSlowCap3": 0.565,
+   "topAuthorShare": 0.4,
+   "shortMaxBeats": 2
+  },
+  "ScreenTile": {
+   "maps": 11,
+   "authors": 9,
+   "perBeat": {
+    "25": 0.001,
+    "50": 0.001,
+    "75": 0.004,
+    "90": 0.005
+   },
+   "durBeats": {
+    "25": 0.25,
+    "50": 0.5,
+    "75": 1.064
+   },
+   "beatPos": {
+    "onBeat": 0.509,
+    "half": 0.355,
+    "quarter": 0.045,
+    "other": 0.091
+   },
+   "value": {
+    "tile": {
+     "10": 0.1,
+     "25": 0.5,
+     "50": 0.563,
+     "75": 0.99,
+     "90": 1.69
+    }
+   },
+   "holdout": {
+    "maps": 0,
+    "authors": 0,
+    "perBeatP50": null,
+    "lift": 0,
+    "sameDirection": false
+   },
+   "lift": 3.835,
+   "basis": "weak",
+   "useShare": 0.133,
+   "liftSlow": 0.593,
+   "liftSlowSec": 0.375,
+   "liftCap3": 3.606,
+   "liftSlowCap3": 0.653,
+   "topAuthorShare": 0.182,
+   "shortMaxBeats": 2
+  },
+  "SetFrameRate": {
+   "maps": 5,
+   "authors": 5,
+   "perBeat": {
+    "25": 0.002,
+    "50": 0.004,
+    "75": 0.005,
+    "90": 0.008
+   },
+   "durBeats": {
+    "25": 0.313,
+    "50": 1.003,
+    "75": 1.273
+   },
+   "beatPos": {
+    "onBeat": 0.592,
+    "half": 0.146,
+    "quarter": 0.088,
+    "other": 0.174
+   },
+   "value": {
+    "frameRate": {
+     "10": 0,
+     "25": 15,
+     "50": 30,
+     "75": 35,
+     "90": 40
+    }
+   },
+   "holdout": {
+    "maps": 1,
+    "authors": 1,
+    "perBeatP50": 0.002,
+    "lift": 0.88,
+    "sameDirection": false
+   },
+   "lift": 2.266,
+   "basis": "default",
+   "useShare": 0.06,
+   "liftSlow": 99,
+   "liftSlowSec": 99,
+   "liftCap3": 2.763,
+   "liftSlowCap3": 99,
+   "topAuthorShare": 0.2,
+   "shortMaxBeats": 2
+  },
+  "CustomBackground": {
+   "maps": 12,
+   "authors": 11,
+   "perBeat": {
+    "25": 0.003,
+    "50": 0.004,
+    "75": 0.009,
+    "90": 0.01
+   },
+   "durBeats": {
+    "25": 1.002,
+    "50": 2,
+    "75": 2
+   },
+   "beatPos": {
+    "onBeat": 0.776,
+    "half": 0.136,
+    "quarter": 0.052,
+    "other": 0.035
+   },
+   "value": {
+    "gapBeats": {
+     "10": 0.719,
+     "25": 0.997,
+     "50": 1.002,
+     "75": 1.093,
+     "90": 2
+    }
+   },
+   "holdout": {
+    "maps": 2,
+    "authors": 2,
+    "perBeatP50": 0.003,
+    "lift": 0.811,
+    "sameDirection": false
+   },
+   "lift": 2.713,
+   "basis": "weak",
+   "useShare": 0.145,
+   "liftSlow": 0.625,
+   "liftSlowSec": 0.342,
+   "liftCap3": 2.652,
+   "liftSlowCap3": 0.715,
+   "topAuthorShare": 0.167,
+   "shortMaxBeats": 2
+  },
+  "SetFilter:Waves": {
+   "maps": 31,
+   "authors": 22,
+   "perBeat": {
+    "25": 0.006,
+    "50": 0.02,
+    "75": 0.045,
+    "90": 0.077
+   },
+   "durBeats": {
+    "25": 0.253,
+    "50": 0.5,
+    "75": 0.879
+   },
+   "beatPos": {
+    "onBeat": 0.759,
+    "half": 0.11,
+    "quarter": 0.056,
+    "other": 0.074
+   },
+   "value": {
+    "intensity": {
+     "10": 1234,
+     "25": 10000,
+     "50": 10000,
+     "75": 150000,
+     "90": 1000000
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 0,
+     "75": 0.5,
+     "90": 1
+    }
+   },
+   "holdout": {
+    "maps": 7,
+    "authors": 6,
+    "perBeatP50": 0.015,
+    "lift": 1.538,
+    "sameDirection": true
+   },
+   "lift": 2.138,
+   "basis": "db",
+   "useShare": 0.373,
+   "liftSlow": 0.725,
+   "liftSlowSec": 1.184,
+   "liftCap3": 1.898,
+   "liftSlowCap3": 0.622,
+   "topAuthorShare": 0.129,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:GaussianBlur": {
+   "maps": 33,
+   "authors": 20,
+   "perBeat": {
+    "25": 0.009,
+    "50": 0.03,
+    "75": 0.058,
+    "90": 0.141
+   },
+   "durBeats": {
+    "25": 1,
+    "50": 1.5,
+    "75": 4
+   },
+   "beatPos": {
+    "onBeat": 0.827,
+    "half": 0.077,
+    "quarter": 0.032,
+    "other": 0.065
+   },
+   "value": {
+    "intensity": {
+     "10": 155,
+     "25": 200,
+     "50": 300,
+     "75": 500,
+     "90": 666
+    },
+    "fadeBeats": {
+     "10": 0.5,
+     "25": 1,
+     "50": 1.5,
+     "75": 4,
+     "90": 8
+    }
+   },
+   "holdout": {
+    "maps": 4,
+    "authors": 4,
+    "perBeatP50": 0.002,
+    "lift": 1.167,
+    "sameDirection": true
+   },
+   "lift": 2.089,
+   "basis": "weak",
+   "useShare": 0.398,
+   "liftSlow": 1.407,
+   "liftSlowSec": 0.752,
+   "liftCap3": 1.82,
+   "liftSlowCap3": 1.325,
+   "topAuthorShare": 0.152,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:Grayscale": {
+   "maps": 29,
+   "authors": 20,
+   "perBeat": {
+    "25": 0.002,
+    "50": 0.003,
+    "75": 0.009,
+    "90": 0.017
+   },
+   "durBeats": {
+    "25": 0.585,
+    "50": 1,
+    "75": 2
+   },
+   "beatPos": {
+    "onBeat": 0.756,
+    "half": 0.116,
+    "quarter": 0.028,
+    "other": 0.101
+   },
+   "value": {
+    "intensity": {
+     "10": 50,
+     "25": 100,
+     "50": 100,
+     "75": 100,
+     "90": 100
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 0,
+     "75": 2,
+     "90": 3
+    }
+   },
+   "holdout": {
+    "maps": 5,
+    "authors": 5,
+    "perBeatP50": 0.013,
+    "lift": 2.624,
+    "sameDirection": true
+   },
+   "lift": 3.576,
+   "basis": "weak",
+   "useShare": 0.349,
+   "liftSlow": 0.274,
+   "liftSlowSec": 0.307,
+   "liftCap3": 3.334,
+   "liftSlowCap3": 0.362,
+   "topAuthorShare": 0.207,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:LightWater": {
+   "maps": 20,
+   "authors": 15,
+   "perBeat": {
+    "25": 0.002,
+    "50": 0.015,
+    "75": 0.055,
+    "90": 0.065
+   },
+   "durBeats": {
+    "25": 0.94,
+    "50": 1,
+    "75": 2
+   },
+   "beatPos": {
+    "onBeat": 0.79,
+    "half": 0.092,
+    "quarter": 0.081,
+    "other": 0.037
+   },
+   "value": {
+    "intensity": {
+     "10": 25,
+     "25": 35,
+     "50": 80,
+     "75": 200,
+     "90": 200
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0.94,
+     "50": 1,
+     "75": 1.761,
+     "90": 2.13
+    }
+   },
+   "holdout": {
+    "maps": 5,
+    "authors": 4,
+    "perBeatP50": 0.002,
+    "lift": 9.626,
+    "sameDirection": true
+   },
+   "lift": 3.051,
+   "basis": "weak",
+   "useShare": 0.241,
+   "liftSlow": 1.433,
+   "liftSlowSec": 2.573,
+   "liftCap3": 4.915,
+   "liftSlowCap3": 1.674,
+   "topAuthorShare": 0.2,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:Glitch": {
+   "maps": 17,
+   "authors": 13,
+   "perBeat": {
+    "25": 0.003,
+    "50": 0.004,
+    "75": 0.009,
+    "90": 0.026
+   },
+   "durBeats": {
+    "25": 0.498,
+    "50": 0.501,
+    "75": 0.935
+   },
+   "beatPos": {
+    "onBeat": 0.546,
+    "half": 0.311,
+    "quarter": 0.143,
+    "other": 0
+   },
+   "value": {
+    "intensity": {
+     "10": 100,
+     "25": 100,
+     "50": 100,
+     "75": 100,
+     "90": 100
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 0,
+     "75": 0,
+     "90": 0
+    }
+   },
+   "holdout": {
+    "maps": 4,
+    "authors": 4,
+    "perBeatP50": 0.016,
+    "lift": 14.556,
+    "sameDirection": true
+   },
+   "lift": 3.328,
+   "basis": "weak",
+   "useShare": 0.205,
+   "liftSlow": 0.32,
+   "liftSlowSec": 0.323,
+   "liftCap3": 2.301,
+   "liftSlowCap3": 0.288,
+   "topAuthorShare": 0.118,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:Contrast": {
+   "maps": 15,
+   "authors": 11,
+   "perBeat": {
+    "25": 0.001,
+    "50": 0.002,
+    "75": 0.011,
+    "90": 0.015
+   },
+   "durBeats": {
+    "25": 0.5,
+    "50": 0.998,
+    "75": 2
+   },
+   "beatPos": {
+    "onBeat": 0.702,
+    "half": 0.133,
+    "quarter": 0.021,
+    "other": 0.144
+   },
+   "value": {
+    "intensity": {
+     "10": -200,
+     "25": -185,
+     "50": 42,
+     "75": 120,
+     "90": 500
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 0,
+     "75": 1,
+     "90": 2.897
+    }
+   },
+   "holdout": {
+    "maps": 2,
+    "authors": 2,
+    "perBeatP50": 0.004,
+    "lift": 3.674,
+    "sameDirection": true
+   },
+   "lift": 2.639,
+   "basis": "weak",
+   "useShare": 0.181,
+   "liftSlow": 1.001,
+   "liftSlowSec": 1.076,
+   "liftCap3": 2.808,
+   "liftSlowCap3": 1.151,
+   "topAuthorShare": 0.2,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:BlurFocus": {
+   "maps": 14,
+   "authors": 9,
+   "perBeat": {
+    "25": 0.001,
+    "50": 0.002,
+    "75": 0.008,
+    "90": 0.011
+   },
+   "durBeats": {
+    "25": 0.999,
+    "50": 1.5,
+    "75": 2.173
+   },
+   "beatPos": {
+    "onBeat": 0.818,
+    "half": 0.116,
+    "quarter": 0.042,
+    "other": 0.024
+   },
+   "value": {
+    "intensity": {
+     "10": 60,
+     "25": 100,
+     "50": 200,
+     "75": 434,
+     "90": 600
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0.833,
+     "50": 1,
+     "75": 2.173,
+     "90": 2.687
+    }
+   },
+   "holdout": {
+    "maps": 2,
+    "authors": 2,
+    "perBeatP50": 0.006,
+    "lift": 99,
+    "sameDirection": true
+   },
+   "lift": 3.129,
+   "basis": "weak",
+   "useShare": 0.169,
+   "liftSlow": 5.668,
+   "liftSlowSec": 10.632,
+   "liftCap3": 2.838,
+   "liftSlowCap3": 6.018,
+   "topAuthorShare": 0.214,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:Static": {
+   "maps": 10,
+   "authors": 7,
+   "perBeat": {
+    "25": 0.001,
+    "50": 0.002,
+    "75": 0.055,
+    "90": 0.06
+   },
+   "durBeats": {
+    "25": 0.94,
+    "50": 0.999,
+    "75": 1
+   },
+   "beatPos": {
+    "onBeat": 0.46,
+    "half": 0.134,
+    "quarter": 0.394,
+    "other": 0.011
+   },
+   "value": {
+    "intensity": {
+     "10": -1000,
+     "25": -15,
+     "50": 20,
+     "75": 22,
+     "90": 30
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 0.909,
+     "75": 1,
+     "90": 3.75
+    }
+   },
+   "holdout": {
+    "maps": 4,
+    "authors": 4,
+    "perBeatP50": 0.006,
+    "lift": 0.679,
+    "sameDirection": false
+   },
+   "lift": 2.483,
+   "basis": "weak",
+   "useShare": 0.12,
+   "liftSlow": 0.427,
+   "liftSlowSec": 0.457,
+   "liftCap3": 2.468,
+   "liftSlowCap3": 0.578,
+   "topAuthorShare": 0.2,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:Aberration": {
+   "maps": 11,
+   "authors": 11,
+   "perBeat": {
+    "25": 0.002,
+    "50": 0.002,
+    "75": 0.008,
+    "90": 0.01
+   },
+   "durBeats": {
+    "25": 0.502,
+    "50": 0.751,
+    "75": 0.996
+   },
+   "beatPos": {
+    "onBeat": 0.484,
+    "half": 0.171,
+    "quarter": 0.06,
+    "other": 0.286
+   },
+   "value": {
+    "intensity": {
+     "10": 20,
+     "25": 45,
+     "50": 70,
+     "75": 100,
+     "90": 100
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 0,
+     "75": 0,
+     "90": 0
+    }
+   },
+   "holdout": {
+    "maps": 3,
+    "authors": 3,
+    "perBeatP50": 0.006,
+    "lift": 0.912,
+    "sameDirection": false
+   },
+   "lift": 1.62,
+   "basis": "weak",
+   "useShare": 0.133,
+   "liftSlow": 0.183,
+   "liftSlowSec": 0.193,
+   "liftCap3": 1.575,
+   "liftSlowCap3": 0.329,
+   "topAuthorShare": 0.091,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:Compression": {
+   "maps": 5,
+   "authors": 5,
+   "perBeat": {
+    "25": 0.001,
+    "50": 0.002,
+    "75": 0.002,
+    "90": 0.021
+   },
+   "durBeats": {
+    "25": 0.35,
+    "50": 0.5,
+    "75": 0.501
+   },
+   "beatPos": {
+    "onBeat": 0.25,
+    "half": 0.625,
+    "quarter": 0.125,
+    "other": 0
+   },
+   "value": {
+    "intensity": {
+     "10": 35,
+     "25": 222,
+     "50": 300,
+     "75": 2342,
+     "90": 10000
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 0,
+     "75": 0,
+     "90": 0.399
+    }
+   },
+   "holdout": {
+    "maps": 7,
+    "authors": 6,
+    "perBeatP50": 0.004,
+    "lift": 57.426,
+    "sameDirection": true
+   },
+   "lift": 1.106,
+   "basis": "default",
+   "useShare": 0.06,
+   "liftSlow": 0.258,
+   "liftSlowSec": 0.361,
+   "liftCap3": 1.012,
+   "liftSlowCap3": 0.307,
+   "topAuthorShare": 0.2,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:Sharpen": {
+   "maps": 11,
+   "authors": 9,
+   "perBeat": {
+    "25": 0.003,
+    "50": 0.007,
+    "75": 0.016,
+    "90": 0.016
+   },
+   "durBeats": {
+    "25": 0.5,
+    "50": 1.304,
+    "75": 2
+   },
+   "beatPos": {
+    "onBeat": 0.833,
+    "half": 0.141,
+    "quarter": 0.024,
+    "other": 0.003
+   },
+   "value": {
+    "intensity": {
+     "10": 200,
+     "25": 15000,
+     "50": 50000,
+     "75": 100000,
+     "90": 222222
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0.5,
+     "50": 1.304,
+     "75": 2,
+     "90": 2.5
+    }
+   },
+   "holdout": {
+    "maps": 1,
+    "authors": 1,
+    "perBeatP50": 0.023,
+    "lift": 6.379,
+    "sameDirection": true
+   },
+   "lift": 11.329,
+   "basis": "weak",
+   "useShare": 0.133,
+   "liftSlow": 2.074,
+   "liftSlowSec": 4.226,
+   "liftCap3": 10.655,
+   "liftSlowCap3": 2.283,
+   "topAuthorShare": 0.182,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:Neon": {
+   "maps": 9,
+   "authors": 6,
+   "perBeat": {
+    "25": 0.002,
+    "50": 0.003,
+    "75": 0.005,
+    "90": 0.023
+   },
+   "durBeats": {
+    "25": 0.5,
+    "50": 0.72,
+    "75": 0.996
+   },
+   "beatPos": {
+    "onBeat": 0.644,
+    "half": 0.222,
+    "quarter": 0,
+    "other": 0.133
+   },
+   "value": {
+    "intensity": {
+     "10": 100,
+     "25": 100,
+     "50": 100,
+     "75": 100,
+     "90": 100
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 0,
+     "75": 0,
+     "90": 0
+    }
+   },
+   "holdout": {
+    "maps": 2,
+    "authors": 2,
+    "perBeatP50": 0.006,
+    "lift": 99,
+    "sameDirection": true
+   },
+   "lift": 9.904,
+   "basis": "default",
+   "useShare": 0.108,
+   "liftSlow": 0.287,
+   "liftSlowSec": 0.366,
+   "liftCap3": 3.444,
+   "liftSlowCap3": 0.218,
+   "topAuthorShare": 0.333,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:LED": {
+   "maps": 7,
+   "authors": 7,
+   "perBeat": {
+    "25": 0.002,
+    "50": 0.003,
+    "75": 0.007,
+    "90": 0.009
+   },
+   "durBeats": {
+    "25": 0.5,
+    "50": 0.583,
+    "75": 1
+   },
+   "beatPos": {
+    "onBeat": 0.667,
+    "half": 0.048,
+    "quarter": 0.071,
+    "other": 0.214
+   },
+   "value": {
+    "intensity": {
+     "10": -15,
+     "25": 25,
+     "50": 35,
+     "75": 100,
+     "90": 100
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 0,
+     "75": 0,
+     "90": 0
+    }
+   },
+   "holdout": {
+    "maps": 3,
+    "authors": 2,
+    "perBeatP50": 0.007,
+    "lift": 2.899,
+    "sameDirection": true
+   },
+   "lift": 3.041,
+   "basis": "default",
+   "useShare": 0.084,
+   "liftSlow": 0.203,
+   "liftSlowSec": 0.156,
+   "liftCap3": 2.784,
+   "liftSlowCap3": 0.322,
+   "topAuthorShare": 0.143,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:Fisheye": {
+   "maps": 7,
+   "authors": 6,
+   "perBeat": {
+    "25": 0.001,
+    "50": 0.003,
+    "75": 0.003,
+    "90": 0.109
+   },
+   "durBeats": {
+    "25": 0.998,
+    "50": 1,
+    "75": 1
+   },
+   "beatPos": {
+    "onBeat": 0.712,
+    "half": 0.002,
+    "quarter": 0,
+    "other": 0.286
+   },
+   "value": {
+    "intensity": {
+     "10": 42,
+     "25": 50,
+     "50": 50,
+     "75": 50,
+     "90": 50
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 0,
+     "75": 0,
+     "90": 1.333
+    }
+   },
+   "holdout": {
+    "maps": 3,
+    "authors": 3,
+    "perBeatP50": 0.004,
+    "lift": 1.97,
+    "sameDirection": true
+   },
+   "lift": 1.491,
+   "basis": "default",
+   "useShare": 0.084,
+   "liftSlow": 0.252,
+   "liftSlowSec": 0.382,
+   "liftCap3": 1.491,
+   "liftSlowCap3": 0.507,
+   "topAuthorShare": 0.286,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:Pixelate": {
+   "maps": 5,
+   "authors": 5,
+   "perBeat": {
+    "25": 0.002,
+    "50": 0.002,
+    "75": 0.003,
+    "90": 0.005
+   },
+   "durBeats": {
+    "25": 0.498,
+    "50": 0.847,
+    "75": 0.999
+   },
+   "beatPos": {
+    "onBeat": 0.444,
+    "half": 0.222,
+    "quarter": 0,
+    "other": 0.333
+   },
+   "value": {
+    "intensity": {
+     "10": 1,
+     "25": 10,
+     "50": 50,
+     "75": 75,
+     "90": 100
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 0,
+     "75": 0,
+     "90": 0
+    }
+   },
+   "holdout": {
+    "maps": 4,
+    "authors": 4,
+    "perBeatP50": 0.003,
+    "lift": 99,
+    "sameDirection": false
+   },
+   "lift": 0.731,
+   "basis": "default",
+   "useShare": 0.06,
+   "liftSlow": 0.474,
+   "liftSlowSec": 0.457,
+   "liftCap3": 0.715,
+   "liftSlowCap3": 0.52,
+   "topAuthorShare": 0.2,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:VHS": {
+   "maps": 6,
+   "authors": 6,
+   "perBeat": {
+    "25": 0.001,
+    "50": 0.003,
+    "75": 0.007,
+    "90": 0.011
+   },
+   "durBeats": {
+    "25": 0.497,
+    "50": 0.501,
+    "75": 1
+   },
+   "beatPos": {
+    "onBeat": 0.633,
+    "half": 0.367,
+    "quarter": 0,
+    "other": 0
+   },
+   "value": {
+    "intensity": {
+     "10": 1,
+     "25": 25,
+     "50": 100,
+     "75": 200,
+     "90": 200
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 0,
+     "75": 0,
+     "90": 0
+    }
+   },
+   "holdout": {
+    "maps": 2,
+    "authors": 1,
+    "perBeatP50": 0.002,
+    "lift": 99,
+    "sameDirection": true
+   },
+   "lift": 15.137,
+   "basis": "default",
+   "useShare": 0.072,
+   "liftSlow": 0.29,
+   "liftSlowSec": 0.211,
+   "liftCap3": 14.468,
+   "liftSlowCap3": 0.345,
+   "topAuthorShare": 0.167,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:Grain": {
+   "maps": 4,
+   "authors": 4,
+   "perBeat": {
+    "25": 0.001,
+    "50": 0.003,
+    "75": 0.009,
+    "90": 0.132
+   },
+   "durBeats": {
+    "25": 0.253,
+    "50": 0.5,
+    "75": 1
+   },
+   "beatPos": {
+    "onBeat": 0.661,
+    "half": 0.089,
+    "quarter": 0,
+    "other": 0.25
+   },
+   "value": {
+    "intensity": {
+     "10": 50,
+     "25": 50,
+     "50": 100,
+     "75": 101,
+     "90": 500
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 0,
+     "75": 0,
+     "90": 1.448
+    }
+   },
+   "holdout": {
+    "maps": 4,
+    "authors": 3,
+    "perBeatP50": 0.047,
+    "lift": 56.287,
+    "sameDirection": true
+   },
+   "lift": 99,
+   "basis": "default",
+   "useShare": 0.048,
+   "liftSlow": 0.967,
+   "liftSlowSec": 1.739,
+   "liftCap3": 99,
+   "liftSlowCap3": 1.105,
+   "topAuthorShare": 0.25,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:EdgeBlackLine": {
+   "maps": 7,
+   "authors": 7,
+   "perBeat": {
+    "25": 0.001,
+    "50": 0.002,
+    "75": 0.004,
+    "90": 0.012
+   },
+   "durBeats": {
+    "25": 0.184,
+    "50": 0.999,
+    "75": 1
+   },
+   "beatPos": {
+    "onBeat": 0.692,
+    "half": 0.077,
+    "quarter": 0.077,
+    "other": 0.154
+   },
+   "value": {
+    "intensity": {
+     "10": 100,
+     "25": 100,
+     "50": 100,
+     "75": 100,
+     "90": 100
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 0,
+     "75": 0,
+     "90": 0
+    }
+   },
+   "holdout": {
+    "maps": 1,
+    "authors": 1,
+    "perBeatP50": 0.002,
+    "lift": 0.911,
+    "sameDirection": false
+   },
+   "lift": 6.904,
+   "basis": "default",
+   "useShare": 0.084,
+   "liftSlow": 99,
+   "liftSlowSec": 99,
+   "liftCap3": 19.1,
+   "liftSlowCap3": 99,
+   "topAuthorShare": 0.143,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:Invert": {
+   "maps": 5,
+   "authors": 4,
+   "perBeat": {
+    "25": 0.001,
+    "50": 0.002,
+    "75": 0.003,
+    "90": 0.008
+   },
+   "durBeats": {
+    "25": 0.104,
+    "50": 0.123,
+    "75": 0.129
+   },
+   "beatPos": {
+    "onBeat": 0.317,
+    "half": 0.206,
+    "quarter": 0.421,
+    "other": 0.056
+   },
+   "value": {
+    "intensity": {
+     "10": 100,
+     "25": 100,
+     "50": 100,
+     "75": 100,
+     "90": 100
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 0,
+     "75": 0,
+     "90": 0
+    }
+   },
+   "holdout": {
+    "maps": 2,
+    "authors": 2,
+    "perBeatP50": 0.003,
+    "lift": 1.853,
+    "sameDirection": true
+   },
+   "lift": 2.706,
+   "basis": "default",
+   "useShare": 0.06,
+   "liftSlow": 0.488,
+   "liftSlowSec": 0.269,
+   "liftCap3": 99,
+   "liftSlowCap3": 0.246,
+   "topAuthorShare": 0.4,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:Drawing": {
+   "maps": 3,
+   "authors": 2,
+   "perBeat": {
+    "25": 0.001,
+    "50": 0.001,
+    "75": 0.002,
+    "90": 0.002
+   },
+   "durBeats": {
+    "25": 0,
+    "50": 0.998,
+    "75": 0.998
+   },
+   "beatPos": {
+    "onBeat": 1,
+    "half": 0,
+    "quarter": 0,
+    "other": 0
+   },
+   "value": {
+    "intensity": {
+     "10": 10,
+     "25": 10,
+     "50": 12,
+     "75": 12,
+     "90": 12
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 0,
+     "75": 0,
+     "90": 0
+    }
+   },
+   "holdout": {
+    "maps": 3,
+    "authors": 2,
+    "perBeatP50": 0.002,
+    "lift": 99,
+    "sameDirection": false
+   },
+   "lift": 0.669,
+   "basis": "default",
+   "useShare": 0.036,
+   "liftSlow": 0.138,
+   "liftSlowSec": 0.055,
+   "liftCap3": 1,
+   "liftSlowCap3": 0.169,
+   "topAuthorShare": 0.667,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:MotionBlur": {
+   "maps": 3,
+   "authors": 2,
+   "perBeat": {
+    "25": 0.005,
+    "50": 0.005,
+    "75": 0.007,
+    "90": 0.007
+   },
+   "durBeats": {
+    "25": 0.125,
+    "50": 0.25,
+    "75": 2.173
+   },
+   "beatPos": {
+    "onBeat": 0.944,
+    "half": 0.056,
+    "quarter": 0,
+    "other": 0
+   },
+   "value": {
+    "intensity": {
+     "10": 2000,
+     "25": 5555,
+     "50": 10000,
+     "75": 10000,
+     "90": 10000
+    },
+    "fadeBeats": {
+     "10": 0.125,
+     "25": 0.125,
+     "50": 0.25,
+     "75": 2.173,
+     "90": 2.173
+    }
+   },
+   "holdout": {
+    "maps": 2,
+    "authors": 2,
+    "perBeatP50": 0.01,
+    "lift": 99,
+    "sameDirection": true
+   },
+   "lift": 1.231,
+   "basis": "default",
+   "useShare": 0.036,
+   "liftSlow": 0.102,
+   "liftSlowSec": 0.005,
+   "liftCap3": 1.231,
+   "liftSlowCap3": 0.165,
+   "topAuthorShare": 0.667,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:Blur": {
+   "maps": 5,
+   "authors": 5,
+   "perBeat": {
+    "25": 0.002,
+    "50": 0.003,
+    "75": 0.004,
+    "90": 0.032
+   },
+   "durBeats": {
+    "25": 1,
+    "50": 4,
+    "75": 8
+   },
+   "beatPos": {
+    "onBeat": 0.893,
+    "half": 0.1,
+    "quarter": 0.007,
+    "other": 0
+   },
+   "value": {
+    "intensity": {
+     "10": 150,
+     "25": 150,
+     "50": 300,
+     "75": 1000,
+     "90": 20000
+    },
+    "fadeBeats": {
+     "10": 1,
+     "25": 1,
+     "50": 4,
+     "75": 8,
+     "90": 8
+    }
+   },
+   "holdout": {
+    "maps": 0,
+    "authors": 0,
+    "perBeatP50": null,
+    "lift": null,
+    "sameDirection": false
+   },
+   "lift": 5.85,
+   "basis": "default",
+   "useShare": 0.06,
+   "liftSlow": 5.954,
+   "liftSlowSec": 12.23,
+   "liftCap3": 99,
+   "liftSlowCap3": 6.731,
+   "topAuthorShare": 0.2,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:EightiesTV": {
+   "maps": 3,
+   "authors": 2,
+   "perBeat": {
+    "25": 0.001,
+    "50": 0.001,
+    "75": 0.001,
+    "90": 0.001
+   },
+   "durBeats": {
+    "25": 0.998,
+    "50": 0.998,
+    "75": 1
+   },
+   "beatPos": {
+    "onBeat": 1,
+    "half": 0,
+    "quarter": 0,
+    "other": 0
+   },
+   "value": {
+    "intensity": {
+     "10": 100,
+     "25": 100,
+     "50": 100,
+     "75": 100,
+     "90": 100
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 0,
+     "75": 0,
+     "90": 0
+    }
+   },
+   "holdout": {
+    "maps": 1,
+    "authors": 1,
+    "perBeatP50": 0.008,
+    "lift": 99,
+    "sameDirection": true
+   },
+   "lift": 99,
+   "basis": "default",
+   "useShare": 0.036,
+   "liftSlow": 0.651,
+   "liftSlowSec": 0.227,
+   "liftCap3": 99,
+   "liftSlowCap3": 0.762,
+   "topAuthorShare": 0.667,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:Sepia": {
+   "maps": 3,
+   "authors": 3,
+   "perBeat": {
+    "25": 0.002,
+    "50": 0.002,
+    "75": 0.007,
+    "90": 0.007
+   },
+   "durBeats": {
+    "25": 0,
+    "50": 1.513,
+    "75": 8
+   },
+   "beatPos": {
+    "onBeat": 0.778,
+    "half": 0.222,
+    "quarter": 0,
+    "other": 0
+   },
+   "value": {
+    "intensity": {
+     "10": -50,
+     "25": -50,
+     "50": -15,
+     "75": 15,
+     "90": 50
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 0,
+     "50": 1.513,
+     "75": 8,
+     "90": 8
+    }
+   },
+   "holdout": {
+    "maps": 0,
+    "authors": 0,
+    "perBeatP50": null,
+    "lift": null,
+    "sameDirection": false
+   },
+   "lift": 99,
+   "basis": "default",
+   "useShare": 0.036,
+   "liftSlow": 0.236,
+   "liftSlowSec": 0.323,
+   "liftCap3": 99,
+   "liftSlowCap3": 0.214,
+   "topAuthorShare": 0.333,
+   "shortMaxBeats": 1
+  },
+  "SetFilter:Posterize": {
+   "maps": 3,
+   "authors": 2,
+   "perBeat": {
+    "25": 0.003,
+    "50": 0.003,
+    "75": 0.007,
+    "90": 0.007
+   },
+   "durBeats": {
+    "25": 1,
+    "50": 1,
+    "75": 1
+   },
+   "beatPos": {
+    "onBeat": 1,
+    "half": 0,
+    "quarter": 0,
+    "other": 0
+   },
+   "value": {
+    "intensity": {
+     "10": 100,
+     "25": 100,
+     "50": 200,
+     "75": 222,
+     "90": 300
+    },
+    "fadeBeats": {
+     "10": 0,
+     "25": 1,
+     "50": 1,
+     "75": 1,
+     "90": 1
+    }
+   },
+   "holdout": {
+    "maps": 0,
+    "authors": 0,
+    "perBeatP50": null,
+    "lift": null,
+    "sameDirection": false
+   },
+   "lift": 11.013,
+   "basis": "default",
+   "useShare": 0.036,
+   "liftSlow": 1.811,
+   "liftSlowSec": 3.261,
+   "liftCap3": 11.013,
+   "liftSlowCap3": 2.12,
+   "topAuthorShare": 0.667,
+   "shortMaxBeats": 1
+  }
+ },
+ "lookSwap": {
+  "maps": 63,
+  "authors": 38,
+  "periodBeats": {
+   "25": 4.001,
+   "50": 7.999,
+   "75": 14.002
+  },
+  "holdout": {
+   "maps": 15,
+   "authors": 11,
+   "periodBeats": {
+    "25": 3.997,
+    "50": 6.498,
+    "75": 17.28
+   },
+   "lift": 2.381,
+   "sameDirection": true
+  },
+  "basis": "db",
+  "perBeat": {
+   "25": 0.009,
+   "50": 0.026,
+   "75": 0.064
+  },
+  "lift": 2.192,
+  "liftSlow": 0.306,
+  "definition": "같은 박(±0.0625곡 박)에 SetFilter·Bloom·CustomBackground 중 두 종류 이상이 함께 바뀌는 순간; 주기 = drop 안 이웃 순간 간격(≤32박)의 맵별 중앙값"
+ },
+ "safety": {
+  "flashOpacityP90": 100,
+  "flashOpacityCap": 60,
+  "maxFlashPerSec": 3,
+  "note": "WCAG 2.3.1(세 번 깜빡임): 1초에 3회를 넘는 전체 화면 밝기 변화 금지. Flash 불투명도 상한 = min(빠른 BPM drop 짧은 Flash 최대 불투명도 p90 100, 고정 60). 깜빡임 셈 = 최대 불투명도 ≥ 25% Flash + 짧은 Invert 켬·끔. 실제 맵의 초과 비율이 있어도 상한은 3회/초.",
+  "flashOpacity": {
+   "50": 45,
+   "75": 95,
+   "90": 100,
+   "95": 100
+  },
+  "flashOpacityFixedCap": 60,
+  "flashVisibleMin": 25,
+  "flashPerSecFast": {
+   "maps": 115,
+   "maxPerSec": {
+    "50": 3,
+    "75": 7,
+    "90": 16,
+    "95": 19
+   },
+   "overShare": 0.435
+  },
+  "flashPerSecAllFull": {
+   "maps": 205,
+   "maxPerSec": {
+    "50": 3,
+    "75": 7,
+    "90": 15,
+    "95": 18
+   },
+   "overShare": 0.483
+  },
+  "maxConsecutive": 4,
+  "maxConsecutiveNote": "연속 상한(기본 해석): 같은 강조를 박마다 4번 넘게 잇지 않는다"
+ },
+ "streakDowngrade": 1
+}

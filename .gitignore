@@ -1,0 +1,14 @@
+# 작업 폴더(맵 복사본·렌더·테스트 임시 폴더)
+work/
+# 빌드 결과
+editor/dist/
+probe/*/bin/
+probe/*/obj/
+# 편집 기록·백업
+_vfxedit_backup/
+*.adofai.bak
+# 룩 라이브러리(개인 작업물)
+skills/
+node_modules/
+.DS_Store
+Thumbs.db

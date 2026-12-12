@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "levels": {
+    "1": { "eventsPerBeat": { "all": 0.3, "drop": 0.5 }, "flashOpacity": { "all": 15, "drop": 20 }, "flashPerBeat": { "all": 0.03, "drop": 0.06 }, "shakeStrength": 15, "shakePerBeat": 0,
+           "cameraZoomDelta": { "all": 20, "drop": 20 }, "cameraPerBeat": { "all": 0.2, "drop": 0.3 }, "filterIntensityQ": 0.29, "bloomIntensity": 70, "lookSwapBeats": 32, "accentPerBeat": { "all": 0.1, "drop": 0.2 } },
+    "2": { "eventsPerBeat": 0.5, "flashOpacity": 30, "flashPerBeat": 0.06, "shakeStrength": 24, "shakePerBeat": 0.01, "cameraZoomDelta": 30, "cameraPerBeat": 0.4, "filterIntensityQ": 0.39, "bloomIntensity": 100, "lookSwapBeats": 16, "accentPerBeat": 0.2 },
+    "3": { "eventsPerBeat": { "all": 1.1, "drop": 1.6 }, "flashOpacity": { "all": 50, "drop": 50 }, "flashPerBeat": { "all": 0.11, "drop": 0.25 }, "shakeStrength": 31.5, "shakePerBeat": { "all": 0.01, "drop": 0.06 },
+           "cameraZoomDelta": 50, "cameraPerBeat": { "all": 0.73, "drop": 1.1 }, "filterIntensityQ": 0.5, "bloomIntensity": 200, "lookSwapBeats": 10, "accentPerBeat": { "all": 0.31, "drop": 0.6 } },
+    "4": { "eventsPerBeat": 2.2, "flashOpacity": 75, "flashPerBeat": 0.23, "shakeStrength": 51, "shakePerBeat": 0.05, "cameraZoomDelta": 78, "cameraPerBeat": 1.17, "filterIntensityQ": 0.57, "bloomIntensity": 300, "lookSwapBeats": 6, "accentPerBeat": 0.66 },
+    "5": { "eventsPerBeat": 3.3, "flashOpacity": 100, "flashPerBeat": 0.46, "shakeStrength": 100, "shakePerBeat": 0.19, "cameraZoomDelta": 101, "cameraPerBeat": 1.9, "filterIntensityQ": 0.67, "bloomIntensity": 500, "lookSwapBeats": 4, "accentPerBeat": 0.98 }
+  },
+  "basis": { "1": "테스트 고정본: 로우 중앙값", "2": "p25", "3": "풀이펙 중앙값", "4": "p75", "5": "풀이펙 상위 10%" },
+  "feels": {
+    "glitch": { "aliases": ["글리치", "지지직"], "events": ["SetFilter", "ScreenTile", "SetFrameRate", "ShakeScreen", "MoveCamera", "Flash"], "filters": ["Glitch", "Compression", "Pixelate"],
+      "ease": ["Linear", "OutExpo"], "bloom": "짧게", "lookGroups": { "prefer": ["odd"], "avoid": ["pastel"] }, "notes": "테스트 고정본", "basis": "db" },
+    "clean": { "aliases": ["깔끔"], "events": ["MoveCamera", "Flash"], "filters": [], "avoidFilters": ["Glitch", "Invert"], "ease": ["OutCubic"], "bloom": "약하게", "basis": "default" }
+  },
+  "streakStepDown": 1,
+  "note": "테스트용 고정본(실제 DB 값 아님)"
+}
