@@ -1,40 +1,21 @@
-// Minimal PNG tools for the MCP server (no npm packages): decode 8-bit RGB/RGBA PNGs, scale, lay out a labelled
-// contact sheet, and encode RGB PNGs. Labels use a built-in 5x7 pixel font (ASCII letters, digits, a few symbols).
+// Minimal PNG tools for the MCP server (no npm packages): decode PNGs to RGB, scale, lay out a labelled contact sheet,
+// and encode RGB PNGs. Decoding and crc32 are shared with the CLI (cli/png.ts, src/io/zip.ts).
+// Labels use a built-in 5x7 pixel font (ASCII letters, digits, a few symbols).
 import zlib from 'node:zlib';
+import { decodePng as decodeRgba } from '../cli/png.ts';
+import { crc32 } from '../src/io/zip.ts';
 
+/** any PNG (every colour type and bit depth, palette, interlace; the shared decoder in cli/png.ts) -> {w, h, rgb}; alpha is dropped */
 export function decodePng(buf) {
-  if (buf.readUInt32BE(0) !== 0x89504e47) throw new Error('PNG가 아님');
-  let p = 8, w = 0, h = 0, ct = 0, depth = 0, inter = 0;
-  const idat = [];
-  while (p < buf.length) {
-    const len = buf.readUInt32BE(p), type = buf.toString('ascii', p + 4, p + 8), d = buf.subarray(p + 8, p + 8 + len);
-    if (type === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); depth = d[8]; ct = d[9]; inter = d[12]; }
-    else if (type === 'IDAT') idat.push(d);
-    else if (type === 'IEND') break;
-    p += 12 + len;
-  }
-  if (depth !== 8 || inter || (ct !== 2 && ct !== 6)) throw new Error(`지원하지 않는 PNG: ${inter ? '인터레이스' : `비트 깊이 ${depth}, 색 형식 ${ct}`} (8비트 RGB·RGBA, 비인터레이스만 읽음)`);
-  const bpp = ct === 6 ? 4 : 3, stride = w * bpp;
-  const raw = zlib.inflateSync(Buffer.concat(idat)), px = Buffer.alloc(h * stride);
-  for (let y = 0; y < h; y++) {
-    const f = raw[y * (stride + 1)], src = y * (stride + 1) + 1, row = y * stride, prev = row - stride;
-    for (let i = 0; i < stride; i++) {
-      const a = i >= bpp ? px[row + i - bpp] : 0, up = y ? px[prev + i] : 0, c = y && i >= bpp ? px[prev + i - bpp] : 0;
-      let v = raw[src + i];
-      if (f === 1) v += a; else if (f === 2) v += up; else if (f === 3) v += (a + up) >> 1;
-      else if (f === 4) { const q = a + up - c, pa = Math.abs(q - a), pb = Math.abs(q - up), pc = Math.abs(q - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? up : c; }
-      px[row + i] = v & 255;
-    }
-  }
-  // to RGB
-  if (bpp === 3) return { w, h, rgb: px };
-  const rgb = Buffer.alloc(w * h * 3);
-  for (let i = 0, j = 0; i < px.length; i += 4, j += 3) { rgb[j] = px[i]; rgb[j + 1] = px[i + 1]; rgb[j + 2] = px[i + 2]; }
+  let r;
+  try { r = decodeRgba(buf); } catch (e) { throw new Error(`PNG를 읽지 못함: ${e.message}`); }
+  const { w, h, data } = r, rgb = Buffer.alloc(w * h * 3);
+  for (let i = 0, j = 0; i < data.length; i += 4, j += 3) { rgb[j] = data[i]; rgb[j + 1] = data[i + 1]; rgb[j + 2] = data[i + 2]; }
   return { w, h, rgb };
 }
 
-const CRC = new Int32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c; });
-function crc32(b) { let c = -1; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }
+// The encoder stays here on purpose: one fixed filter and zlib level 6 make contact sheets ~20x faster than the
+// small-file encoder in cli/png.ts (5 adaptive filters, level 9), which is meant for decoration images.
 function chunk(t, d) { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t, 'ascii'), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc32(td)); return Buffer.concat([l, td, c]); }
 export function encodePng(img) {
   const { w, h, rgb } = img, raw = Buffer.alloc(h * (w * 3 + 1));

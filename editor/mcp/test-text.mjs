@@ -60,7 +60,7 @@ const A = copyLevel('a'), B = copyLevel('b');
 const PIDS = [];   // every server this test starts (case 14: their per-call temp files must all be gone)
 /** start node mcp/server.mjs with extra env; returns {rpc, call, stop, stderr()} */
 function startServer(env = {}) {
-  const srv = spawn(process.execPath, [path.join(HERE, 'server.mjs')], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, VFX_TEST: '1', VFX_WEB_PREVIEW: '1', ...env } });
+  const srv = spawn(process.execPath, [path.join(HERE, 'server.mjs')], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, VFX_TEST: '1', ...env } });
   PIDS.push(srv.pid);
   let errText = '';
   srv.stderr.on('data', (d) => { errText += d; });
@@ -102,9 +102,8 @@ const OLD = ['vfx_summary', 'vfx_show', 'vfx_macros', 'vfx_add', 'vfx_set', 'vfx
   'audio_analyze', 'audio_image', 'game_status', 'game_open', 'game_reload', 'game_seek', 'game_capture', 'game_strip', 'game_playstrip', 'game_render'];
 const NEW = ['vfx_deco_add', 'vfx_deco_tag', 'vfx_deco_rename_tag', 'vfx_deco_rm', 'vfx_apply', 'vfx_state_at', 'vfx_chart_profile', 'vfx_new', 'vfx_comments', 'vfx_stage', 'vfx_sections', 'vfx_merge', 'game_compare_clips', 'vfx_deco_gen'];
 // old tools whose description/schema was changed on purpose since the snapshot (G3/G4 wording, G9 newWarnings, G11 layers.flash,
-// G12 render_strip beats): left out of the snapshot comparison
-// game_* time props: the editor-seconds description no longer names render_frame
-const CHANGED = new Set(['vfx_macros', 'vfx_add', 'vfx_deco_set', 'render_frame', 'render_strip', 'game_seek', 'game_capture', 'game_strip', 'game_compare', 'game_render']);
+// G12): left out of the snapshot comparison
+const CHANGED = new Set(['vfx_macros', 'vfx_add', 'vfx_deco_set', 'game_seek', 'game_capture', 'game_strip', 'game_render']);
 {
   const init = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test-text', version: '1' } });
   S.srv.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized', params: {} }) + '\n');

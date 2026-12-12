@@ -1,7 +1,7 @@
 // Tests for the shared level state (src/core/state.ts, LevelState) and `vfx state_at` (src/core/stateat.ts, cli/vfx.ts).
 //   node editor/tests/state.test.ts
 // 1) core LevelState (no DOM at all) gives the frame-state digests recorded from the original web preview
-//    (synthetic level and vfx16; tests/previewsnap.ts samples the frames)
+//    (synthetic level and vfx16; tests/framestate.ts samples the frames)
 // 2) synthetic level (tests/statelevel.ts): filter on / off, Flash running / ended, camera relativeTo Tile and the
 //    value halfway through an ease, decorations hidden and shown again, source ids == vfx show ids, time forms, errors
 // 3) optional, VFX_REAL_LEVEL_DIR set: a copy of that level folder (removed at the end): SetFilter / Bloom / CustomBackground
@@ -35,13 +35,13 @@ try {
   {
     // core first, before anything defines `document`: LevelState must not need the DOM
     const levelOf = (text: string) => { const doc = new AdofaiDoc(text); return { doc, ft: floorTimes(doc.angleData, doc.settings, doc.actions) }; };
-    const snap = await import('./previewsnap.ts');
+    const snap = await import('./framestate.ts');
     ok(typeof (globalThis as any).document === 'undefined', '1 no DOM loaded before the core check');
     const coreFrames = (text: string) => { const S = new LevelState(levelOf(text)); S.rebuild(); return snap.sampleTimes(S.app.ft).map((t: number) => snap.frameState(S, t)); };
     const c16 = coreFrames(fs.readFileSync(VFX16, 'utf8')), cSyn = coreFrames(stateLevelText());
     ok(typeof (globalThis as any).document === 'undefined', '1 core LevelState ran without a DOM');
     // digests of the old preview's frames (recorded with src/ui/preview.ts before the refactor, same sample times);
-    // if the preview is changed on purpose, re-record with: node tests/previewsnap.ts LEVEL out.json && sha1sum out.json
+    // if core state is changed on purpose, print sha(cSyn) / sha(c16) below and update these digests
     const GOLD: Record<string, string> = { synth: '5eb209cb7ec23e6924bc877afa951375a8517605', vfx16: 'b45eb1ad5ad633c0bf49b0db1dbc0e7efcde28f3' };
     const sha = (x: any) => crypto.createHash('sha1').update(JSON.stringify(x)).digest('hex');
     // the web preview (src/ui) is not in this repository: core frames must still give the recorded digests

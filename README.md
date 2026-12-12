@@ -155,14 +155,12 @@ node cli/vfx.ts undo ..\work\test\test.adofai
 
 ```powershell
 cd editor
-node tests/cli.test.ts
-node tests/roundtrip.test.ts ..\gen\out\vfx16\level.adofai
-node tests/batch.test.ts
+node tools/test-all.mjs
 ```
 
-MCP 서버 시험은 `node tools/build.mjs` 다음 `node mcp/test-text.mjs`입니다(게임 없이 도는 도구만 확인).
+`tests/`의 테스트와 MCP 서버 시험(`mcp/test-*.mjs`, 게임 없이 도는 도구만)을 차례로 다 돌리고, 실패한 것만 출력을 보여 줍니다. 몇 분 걸립니다. 이름 일부를 주면 그것만 돌립니다(예: `node tools/test-all.mjs merge`). 빠르게 핵심만 보려면 `npm run test:quick`입니다.
 
-다른 테스트도 `node tests/<이름>.test.ts`로 하나씩 돌립니다. 곡 분석 테스트 일부는 ffmpeg가 있어야 돕니다. 테스트는 `work/` 아래 임시 폴더를 만들고 끝나면 지웁니다.
+곡 분석 테스트 일부는 ffmpeg가 있어야 돕니다. 테스트는 `work/` 아래 임시 폴더를 만들고 끝나면 지웁니다.
 
 ## 라이선스
 
