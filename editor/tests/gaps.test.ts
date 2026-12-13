@@ -5,6 +5,7 @@
 // G8  RecolorTrack / MoveTrack tile ranges outside the level are a WARN
 // G14 Camera / CameraAspect decorations: MoveDecorations positionOffset moves 1.5x (state_at position)
 // G15 lag: images in side folders (captures/, _vfxedit_backup/) are not "unused level images"
+// G16 a SetFilter name the level DB never saw but the game has (NightVision …) is a WARN; an unknown name stays an ERROR
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -69,6 +70,20 @@ try {
   ok(J('deco', 'add', L, JSON.stringify({ image: 'img/used.png', tag: 'u', u: 10 })).saved, 'deco add with an image in img/');
   const lag = J('lag', L);
   ok(JSON.stringify([...lag.unusedFiles].sort()) === JSON.stringify(['img/unused.png', 'spare.png']), `G15: unused = top-level and asset-folder files only (got ${JSON.stringify(lag.unusedFiles)})`);
+  { // G16 game filters the reference never saw
+    const F = path.join(tmp, 'g16', 'level.adofai');
+    J('new', F, '--floors', '20', '--bpm', '120');
+    const try_ = (name: string) => {
+      const o = path.join(tmp, 'g16', 'o.json');
+      fs.writeFileSync(o, JSON.stringify([{ op: 'add', beat: 2, what: 'SetFilter', params: { filter: name, enabled: true, intensity: 50, duration: 0, ease: 'Linear', disableOthers: false } }]));
+      return J('batch', F, '@' + o, '--dry-run');
+    };
+    const rare = ['NightVision', 'SuperDot', 'Handheld', 'Tunnel', 'Weird3D', 'Petals'].map((n) => [n, try_(n)] as const);
+    ok(rare.every(([n, r]) => r.ok && !(r.validate?.newErrors ?? []).length && (r.validate?.newWarnings ?? []).some((w: any) => w.message.includes(n) && /game filter/.test(w.message))),
+      'G16: NightVision · SuperDot · Handheld · Tunnel · Weird3D · Petals are accepted with a "game filter" warning');
+    const bad = try_('Bogus');
+    ok(!bad.ok && (bad.validate?.newErrors ?? []).some((e: any) => /Bogus/.test(e.message)), 'G16: an unknown filter name is still refused');
+  }
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

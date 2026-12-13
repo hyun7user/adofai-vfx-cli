@@ -6,6 +6,7 @@
 //   * int vs float is decided by value (the text "1.0" counts as int)
 //   * image / song existence is checked against the file list the caller passes
 //   * hitsound values that are sound file names (custom sounds) are accepted
+//   * a SetFilter filter name the reference never saw but the game has (core/gamefilters.ts) is a WARN, not an ERROR
 //   * an event tag that matches no decoration is a WARN, not an ERROR: the game loads the level and the
 //     event simply does nothing (real levels keep such leftovers, e.g. 242 in one large level). Tools
 //     that edit (the vfx CLI) still refuse to *add* one, since a new one is almost always a typo.
@@ -20,6 +21,7 @@ import { tname, pyRepr, pyStr, pySorted } from './util.ts';
 import { modsFor, modUsage, requiredMods } from './mods.ts';
 import type { ModUsage } from './mods.ts';
 import { isPacl2, checkPacl2, pacl2Refs, PACL2 } from './pacl2.ts';
+import { GAME_FILTERS } from './gamefilters.ts';
 
 export type Severity = 'ERROR' | 'WARN' | 'INFO';
 export type Finding = { severity: Severity; where: string; message: string };
@@ -119,7 +121,10 @@ function checkItem(a: any, wh: string, rep: Rep, prefix: string | null, req: str
       // a custom sound file name (PlaySound etc.) is the level's own content, not game vocabulary;
       // those names were kept out of refdict.json, so they are accepted here
       if (t === 'str' && k === 'hitsound' && /\.(ogg|wav|mp3|aiff?)$/i.test(v as string)) { /* custom sound */ }
-      else if (t === 'str' && !vals(f).has(v as string)) {
+      else if (t === 'str' && !vals(f).has(v as string) && et === 'SetFilter' && k === 'filter' && GAME_FILTERS.includes(v as string)) {
+        // a game filter the level DB never saw (NightVision, SuperDot, Handheld, Tunnel, Weird3D, Petals …): real, just rare
+        rep.add('WARN', wh, `${k}=${pyRepr(v)} not seen in real levels for ${et}, but it is a game filter: check it in the game`);
+      } else if (t === 'str' && !vals(f).has(v as string)) {
         const anywhere = Object.values(refdict.events).some((G) => vals(G.fields[k]).has(v as string));
         rep.add(anywhere ? 'WARN' : 'ERROR', wh, `${k}=${pyRepr(v)} not seen for ${et}${anywhere ? ' (seen on other event types)' : ''}`);
       } else if (t === 'list' && (v as any[]).length === 2 && typeof (v as any[])[1] === 'string' && !vals(f).has('@' + (v as any[])[1])) {
