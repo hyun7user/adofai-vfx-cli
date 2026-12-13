@@ -31,7 +31,7 @@ namespace VfxBridge
     {
         internal static UnityModManager.ModEntry mod;
         internal static Runner runner;
-        public const string Version = "1.2.0";
+        public const string Version = "0.1.1";
 
         public static bool Load(UnityModManager.ModEntry modEntry)
         {
@@ -451,8 +451,8 @@ namespace VfxBridge
                 case "open": return 150;
                 case "reload": return 100;
                 case "seek": return 30;
-                case "capture": return 40;
-                case "strip": return 30 + 4 * n;
+                case "capture": return 60;                 // HallOfMirrors pre-roll can take a few seconds
+                case "strip": return 30 + 8 * n;
                 case "playstrip":
                     double last = 0;
                     foreach (var k in new[] { "game", "editor" }) if (j.Q.TryGetValue(k, out v)) foreach (var s in v.Split(',')) if (double.TryParse(s, NumberStyles.Float, IC, out var x)) last = Math.Max(last, x + 5);
@@ -933,7 +933,8 @@ namespace VfxBridge
             Same(ed, path);
             game = Pacl2.CenterSec();
             Shot shot = null;
-            yield return TakeShot(Flag(q, "ui"), Width(q, 960), s => shot = s);
+            yield return ShotAt(ed, path, game, q, Width(q, 960), s => shot = s, v => warn = Join(warn, v));
+            game = Pacl2.CenterSec();
             bool restore = t != null && (!q.ContainsKey("restore") || Flag(q, "restore"));
             if (restore && Math.Abs(before - game) > 1e-6) yield return SeekTo(ed, before, null);
             set(new J().B("ok", true).S("source", "pacl2-timeline").Raw("at", Where(ed, game, note)).S("warning", warn).N("width", shot.W).N("height", shot.H).B("restored", restore).S("png", shot.Png).ToString());
@@ -952,7 +953,7 @@ namespace VfxBridge
                 yield return SeekTo(ed, t, v => warn = v);
                 Same(ed, path);
                 Shot shot = null;
-                yield return TakeShot(Flag(q, "ui"), w, s => shot = s);
+                yield return ShotAt(ed, path, t, q, w, s => shot = s, v => warn = Join(warn, v));
                 items.Add(new J().Raw("at", Where(ed, Pacl2.CenterSec())).S("warning", warn).N("width", shot.W).N("height", shot.H).S("png", shot.Png).ToString());
             }
             bool restore = !q.ContainsKey("restore") || Flag(q, "restore");
@@ -1006,7 +1007,7 @@ namespace VfxBridge
                     if (t >= ts[k])
                     {
                         RawShot raw;
-                        try { raw = Grab(w); } finally { Restore(hidden); hidden = null; }
+                        try { raw = Source(q) == "screen" ? Grab(w) : GrabCams(w); } finally { Restore(hidden); hidden = null; }
                         int seq = -1; try { seq = scrController.instance.currentSeqID; } catch { }
                         Shot shot = null;
                         yield return Encode(raw, s => shot = s);
@@ -1028,6 +1029,193 @@ namespace VfxBridge
             if (back) yield return SeekTo(ed, before, null);
             var note = (ended ? "재생이 끝나거나 멈춰서 " + ts.Length + "장 중 " + k + "장만 찍음. " : "") + "실제 재생(타일 0부터) 캡처: 행성(ScalePlanets, ScaleRadius, 행성 색) 확인용." + (pacl2 ? " PACL2가 켜져 있으면 AnimateTrack이 만들어지지 않아 트랙 등장·사라짐 연출이 실제 바닐라 게임과 다를 수 있음." : "");
             set(new J().B("ok", true).S("source", "playback").S("note", note).N("captured", k).N("seconds", sw.Elapsed.TotalSeconds).Raw("images", J.Arr(items)).ToString());
+        }
+
+        // ------------------------------------------------------------------ game-camera grab (0.1.1)
+        // The screen (back buffer) also holds things that are not the level: other mods' IMGUI overlays drawn through
+        // UMM OnFixedGUI (they are not Canvases, so the CanvasGroup trick cannot hide them; e.g. a hand-chart panel at the
+        // top left), and, while HallOfMirrors is on, whatever the back buffer held before (editor UI, the previous shot),
+        // because HoM only stops the background camera from clearing. So stills are taken by rendering the game's own
+        // cameras into a texture of ours, in depth order, the way the game itself does in play mode (it renders the same
+        // cameras into its RT and shows that on a quad through the overlay camera). In play mode the overlay camera is
+        // rendered instead, which shows the game's RT (planets, SetFrameRate included) without UI or IMGUI.
+        // source=screen keeps the old back-buffer capture (and ui=1 always uses it).
+        static string Source(Dictionary<string, string> q) { string v; return q.TryGetValue("source", out v) && v == "screen" ? "screen" : "cameras"; }
+
+        static List<Camera> GameCams()
+        {
+            var sc = scrCamera.instance;
+            if (sc == null) throw new BridgeError("no_camera", "게임 카메라(scrCamera)를 찾지 못함", 409);
+            var list = new List<Camera>();
+            if (sc.Overlaycam != null && sc.Overlaycam.isActiveAndEnabled) { list.Add(sc.Overlaycam); return list; }   // play mode: the game's RT on a quad
+            foreach (var c in new[] { sc.Bgcamstatic, sc.BGcam, sc.camobj })
+                if (c != null && c.isActiveAndEnabled && !list.Contains(c)) list.Add(c);
+            if (list.Count == 0) throw new BridgeError("no_camera", "켜진 게임 카메라가 없음", 409);
+            list.Sort((a, b) => a.depth.CompareTo(b.depth));
+            return list;
+        }
+
+        /// renders the game cameras into target on top of what it holds (each camera clears as its clearFlags say)
+        static void RenderCams(RenderTexture target)
+        {
+            foreach (var c in GameCams())
+            {
+                var prev = c.targetTexture;
+                try { c.targetTexture = target; c.Render(); }
+                finally { c.targetTexture = prev; }
+            }
+        }
+
+        static RenderTexture NewTarget(int w, int h)
+        {
+            var rt = new RenderTexture(w, h, 24);   // same kind of texture the game renders its cameras into
+            rt.Create();
+            Fill(rt, Color.black);
+            return rt;
+        }
+        static void Fill(RenderTexture rt, Color c)
+        {
+            var prev = RenderTexture.active;
+            try { RenderTexture.active = rt; GL.Clear(true, true, c); }
+            finally { RenderTexture.active = prev; }
+        }
+
+        /// pixels of a render texture, scaled to width (0 = as is)
+        static RawShot ReadRT(RenderTexture src, int width)
+        {
+            int w = width <= 0 || width >= src.width ? src.width : width;
+            int h = w == src.width ? src.height : Math.Max(1, (int)Math.Round((double)src.height * w / src.width));
+            RenderTexture tmp = null; Texture2D tex = null; var prev = RenderTexture.active;
+            try
+            {
+                var from = src;
+                if (w != src.width || h != src.height) { tmp = RenderTexture.GetTemporary(w, h, 0); Graphics.Blit(src, tmp); from = tmp; }
+                RenderTexture.active = from;
+                tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, w, h), 0, 0, false);
+                tex.Apply(false);
+                return new RawShot { Data = tex.GetRawTextureData(), Format = tex.graphicsFormat, W = w, H = h };
+            }
+            finally { RenderTexture.active = prev; if (tmp != null) RenderTexture.ReleaseTemporary(tmp); if (tex != null) UnityEngine.Object.Destroy(tex); }
+        }
+
+        /// one frame of the game cameras alone (call after WaitForEndOfFrame)
+        static RawShot GrabCams(int width)
+        {
+            var rt = NewTarget(Screen.width, Screen.height);
+            try { RenderCams(rt); return ReadRT(rt, width); }
+            finally { rt.Release(); UnityEngine.Object.Destroy(rt); }
+        }
+
+        /// HallOfMirrors = the background camera does not clear (clearFlags Depth instead of Color)
+        static bool HomOn()
+        {
+            try { var sc = scrCamera.instance; return sc != null && sc.Bgcamstatic != null && sc.Bgcamstatic.clearFlags != CameraClearFlags.Color && sc.Bgcamstatic.clearFlags != CameraClearFlags.Skybox; }
+            catch { return false; }
+        }
+
+        int prerollUnconfirmed;
+        /// move the timeline and wait until PACL2 has drawn that time (one confirmation, like the renderer)
+        IEnumerator MoveDrawn(double s)
+        {
+            const double Tol = 1e-4;
+            if (s < 0) s = 0;
+            ourMove = true;
+            Pacl2.Move(s);
+            int f = 0;
+            while (true)
+            {
+                yield return null; f++;
+                double c = Pacl2.CenterSec(), dr = Pacl2.DrawnSec();
+                bool at = Math.Abs(c - s) < Tol && (double.IsNaN(dr) || Math.Abs(dr - s) < Tol);
+                if (at && Pacl2.Pending() == null) yield break;
+                if (Math.Abs(c - s) >= Tol && f % 30 == 0) Pacl2.Move(s);
+                if (f > 600) { prerollUnconfirmed++; yield break; }
+            }
+        }
+
+        public const double HomLookback = 8.0;   // game seconds of HoM history rebuilt at most
+        /// HallOfMirrors is on at time t: rebuild what real play would show. In play mode the game renders its cameras into
+        /// an RT that is never cleared while HoM is on, so the picture is the last frame before HoM came on plus every
+        /// frame since (filters run again on the result each frame, so trails and colour feedback build up). Here: find
+        /// when HoM came on (the latest off→on change within HomLookback), render the frame just before it normally, then
+        /// render every frame step (1/60 s of song time by default) up to t into target without clearing. Ends at t.
+        IEnumerator HomPreroll(scnEditor ed, string path, double t, double step, RenderTexture target, Action<string> note)
+        {
+            int vsync0 = QualitySettings.vSyncCount, fr0 = Application.targetFrameRate;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            prerollUnconfirmed = 0;
+            try
+            {
+                QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;   // only our own frames matter here: go fast
+                double on = t, off = double.NaN, d = 0.25;
+                while (true)
+                {
+                    double s = Math.Max(0, on - d);
+                    if (s >= on) break;                                   // already at the start of the timeline
+                    yield return MoveDrawn(s);
+                    if (!HomOn()) { off = s; break; }
+                    on = s;
+                    if (t - s >= HomLookback) break;
+                    d = Math.Min(d * 2, 2.0);
+                }
+                Same(ed, path);
+                if (!double.IsNaN(off))
+                {
+                    while (on - off > step * 0.5)
+                    {
+                        double mid = (on + off) / 2;
+                        yield return MoveDrawn(mid);
+                        if (HomOn()) on = mid; else off = mid;
+                    }
+                    yield return MoveDrawn(off);
+                    yield return new WaitForEndOfFrame();
+                    RenderCams(target);                                   // HoM off here: the background camera clears
+                }
+                else
+                {
+                    var sc = scrCamera.instance;
+                    Fill(target, sc != null && sc.Bgcamstatic != null ? sc.Bgcamstatic.backgroundColor : Color.black);
+                }
+                int k0 = (int)Math.Floor((t - on) / step + 1e-6);
+                for (int k = k0; k >= 0; k--)
+                {
+                    yield return MoveDrawn(t - k * step);
+                    yield return new WaitForEndOfFrame();
+                    RenderCams(target);
+                }
+                Same(ed, path);
+                lastSeen = Pacl2.CenterSec();
+                note("HallOfMirrors: 게임 " + (double.IsNaN(off) ? "?" : on.ToString("0.###", IC)) + "초에 켜짐 → " + (k0 + 1) + "프레임(" + Math.Round(1 / step) + "fps) 누적해 실제 재생처럼 그림"
+                    + (double.IsNaN(off) ? " (" + HomLookback + "초 넘게 켜져 있어 그 앞 잔상은 배경색으로 대신함)" : "")
+                    + (prerollUnconfirmed > 0 ? ", 그림 확인 못 한 프레임 " + prerollUnconfirmed : "") + ", " + sw.Elapsed.TotalSeconds.ToString("0.0", IC) + "초");
+            }
+            finally { QualitySettings.vSyncCount = vsync0; Application.targetFrameRate = fr0; }
+        }
+
+        /// a still at the current (already drawn) time t: game cameras only, or the old screen grab for ui=1 / source=screen
+        IEnumerator ShotAt(scnEditor ed, string path, double t, Dictionary<string, string> q, int width, Action<Shot> done, Action<string> note)
+        {
+            bool withUi = Flag(q, "ui");
+            if (withUi || Source(q) == "screen") { yield return TakeShot(withUi, width, done); yield break; }
+            var hidden = HideUI();   // Screen Space - Camera canvases would render into our texture too
+            RenderTexture acc = null; RawShot raw;
+            try
+            {
+                yield return null;
+                yield return new WaitForEndOfFrame();
+                if (HomOn() && !Flag(q, "nohom"))
+                {
+                    acc = NewTarget(Screen.width, Screen.height);
+                    string n = null;
+                    yield return HomPreroll(ed, path, t, 1.0 / 60, acc, v => n = v);
+                    note(n);
+                    raw = ReadRT(acc, width);
+                }
+                else raw = GrabCams(width);
+            }
+            finally { Restore(hidden); if (acc != null) { acc.Release(); UnityEngine.Object.Destroy(acc); } }
+            yield return Encode(raw, done);
         }
 
         // ------------------------------------------------------------------ screen grab

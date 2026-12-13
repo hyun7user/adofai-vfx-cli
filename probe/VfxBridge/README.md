@@ -1,4 +1,4 @@
-# VfxBridge 1.2 — 게임 편집기·PACL2 타임라인 연결 모드
+# VfxBridge 0.1.1 — 게임 편집기·PACL2 타임라인 연결 모드
 
 **실행 중인 얼불춤 게임**에 붙어, 같은 PC의 프로그램(스크립트)이 다음 일을 하게 해 주는 UMM 모드입니다.
 
@@ -67,11 +67,11 @@ $r = Invoke-RestMethod -Method Post -Headers $h "$api/capture?tile=20&width=960"
 | `open` | `path`, `force` | 150초 | 편집기에 레벨을 엽니다. 편집기 밖이면 편집기로 들어갑니다. 저장 안 한 변경이 있으면 409를 돌려줍니다. 편집기가 띄운 알림 창(예: "다음 파일을 불러올 수 없습니다")은 확인을 눌러 닫고 그 내용을 `gameNotice`로 돌려줍니다 |
 | `reload` | `force`, `keep=1` | 100초 | 같은 파일을 다시 읽습니다. PACL2 분석이 끝날 때까지 기다린 뒤 원래 시각으로 갑니다. 저장 안 한 변경이 있으면 409(`force=1`이면 그 변경을 버리고 읽음). 알림 창은 `open`과 같이 닫고 `gameNotice`로 돌려줍니다 |
 | `seek` | `game`/`editor`/`tile` 또는 `at=user\|current` | 30초 | 옮기고 다 그려질 때까지 기다립니다 |
-| `capture` | 시각 또는 `at`, `width=960\|full`, `ui=0`, `restore=1` | 40초 | 옮겨서 다 그려졌는지 확인하고, UI를 숨긴 뒤 찍습니다 |
-| `strip` | 시각 목록(쉼표, 최대 32), `width=480`, `restore=1` | 30+4n초 | 차례로 옮기고 찍습니다 |
-| `render` | `game0`, `game1`(게임 초), `fps=60`, `width=1920\|full`, `ffmpeg`(ffmpeg.exe 경로), `out`, `mode=lossless\|hq\|share`, `codec=av1\|h264\|hevc`(share), `crf`·`preset`(hq·share), `denoise=none\|light\|strong`(hq·share), `audio`(잘라 둔 소리 파일), `dump=k1,k2`(검사용) | 240초 + 프레임당 0.5초(최대 6시간) | 프레임 k를 게임 `game0 + k × pitch / fps`초로 옮기고, PACL2가 그 시각을 다 그린 것을 확인한 뒤 프레임 끝에서 찍어 날 RGB로 ffmpeg 표준 입력에 넘깁니다. `lossless`는 FFV1(RGB, 무손실)로 `.mkv`, `hq`는 x264 slow CRF 18, `share`는 SVT-AV1 preset 6 CRF 32 10비트(또는 x264 slow CRF 23, x265 medium CRF 24)로 `.mp4`를 씁니다. `denoise`는 vflip 뒤에 hqdn3d를 겁니다. `audio`를 주면 같은 ffmpeg가 그 소리를 복사해 넣습니다(두 번째 처리 없음). `dump`의 프레임은 찍은 날 바이트를 `<out>.frame<k>.rgb`(RGB24, 위 줄부터)로도 씁니다. 렌더 내내 UI를 숨기고 vsync·프레임 제한을 풀었다가 끝나면 되돌립니다. 진행은 `status.render`(frame, frames, fps, eta, bytes = 지금까지 쓴 크기)에 나옵니다. 취소되거나 실패하면 만들던 파일을 지웁니다. 결과에 `mode`, `codec`, `crf`, `preset`, `denoise`, `bytes`, `loopSeconds`(찍기에 든 시간)가 붙습니다 |
+| `capture` | 시각 또는 `at`, `width=960\|full`, `ui=0`, `restore=1`, `source=cameras\|screen`, `nohom=0` | 60초 | 옮겨서 다 그려졌는지 확인하고 찍습니다. 0.1.1부터는 화면 대신 **게임 카메라를 모드의 텍스처에 직접 그려** 찍습니다. 그래서 편집기 UI, UMM 창, 다른 모드가 화면에 그리는 IMGUI 오버레이가 들어가지 않습니다. **HallOfMirrors가 켜져 있으면** 켜진 시각(최대 8초 앞까지)부터 1/60초마다 쌓아 실제 재생처럼 그리고, `warning`에 \"N초에 켜짐 → K프레임 누적\"을 적습니다. `source=screen`은 옛 방식(화면 백버퍼), `ui=1`은 늘 화면에서 UI까지, `nohom=1`은 누적 없이 그 순간만 찍습니다 |
+| `strip` | 시각 목록(쉼표, 최대 32), `width=480`, `restore=1`, `source`, `nohom` | 30+8n초 | 차례로 옮기고 `capture`와 같은 방식으로 찍습니다 |
+| `render` | `game0`, `game1`(게임 초), `fps=60`, `width=1920\|full`, `ffmpeg`(ffmpeg.exe 경로), `out`, `mode=lossless\|hq\|share`, `codec=av1\|h264\|hevc`(share), `crf`·`preset`(hq·share), `denoise=none\|light\|strong`(hq·share), `audio`(잘라 둔 소리 파일), `dump=k1,k2`(검사용) | 240초 + 프레임당 0.5초(최대 6시간) | 프레임 k를 게임 `game0 + k × pitch / fps`초로 옮기고, PACL2가 그 시각을 다 그린 것을 확인한 뒤 프레임 끝에서 찍어 날 RGB로 ffmpeg 표준 입력에 넘깁니다. `lossless`는 FFV1(RGB, 무손실)로 `.mkv`, `hq`는 x264 slow CRF 18, `share`는 SVT-AV1 preset 6 CRF 32 10비트(또는 x264 slow CRF 23, x265 medium CRF 24)로 `.mp4`를 씁니다. `denoise`는 vflip 뒤에 hqdn3d를 겁니다. `audio`를 주면 같은 ffmpeg가 그 소리를 복사해 넣습니다(두 번째 처리 없음). `dump`의 프레임은 찍은 날 바이트를 `<out>.frame<k>.rgb`(RGB24, 위 줄부터)로도 씁니다. 0.1.1부터 프레임은 게임 카메라를 W×H 텍스처에 직접 그려 얻습니다. 프레임 사이에 그 텍스처를 지우지 않으므로 HallOfMirrors가 실제처럼 쌓이고, 첫 프레임에 HoM이 켜져 있으면 먼저 쌓은 뒤 시작합니다(`source=screen`이면 옛 방식). 렌더 내내 UI를 숨기고 vsync·프레임 제한을 풀었다가 끝나면 되돌립니다. 진행은 `status.render`(frame, frames, fps, eta, bytes = 지금까지 쓴 크기)에 나옵니다. 취소되거나 실패하면 만들던 파일을 지웁니다. 결과에 `mode`, `codec`, `crf`, `preset`, `denoise`, `bytes`, `loopSeconds`(찍기에 든 시간), `capture`(`cameras` 또는 `screen`)가 붙습니다 |
 | `render_cancel` | — | 10초 | 진행 중인 렌더를 지금 프레임 뒤에 멈춥니다. 렌더 요청은 409 `cancelled`로 끝납니다 |
-| `playstrip` | 시각 목록, `width=480` | 마지막 시각 ÷ pitch + 95초(최대 1800초) | 타일 0부터 자동 연주로 재생하며 찍고, 편집 모드로 돌아옵니다. 결과에 `playerTile`(행성이 있는 타일)과 `note`(경고)가 붙습니다. 곡이 먼저 끝나면 찍은 장까지만 돌려줍니다 |
+| `playstrip` | 시각 목록, `width=480`, `source` | 마지막 시각 ÷ pitch + 95초(최대 1800초) | 타일 0부터 자동 연주로 재생하며 찍고(0.1.1부터 게임 화면 텍스처를 보여 주는 오버레이 카메라를 그려 찍음), 편집 모드로 돌아옵니다. 결과에 `playerTile`(행성이 있는 타일)과 `note`(경고)가 붙습니다. 곡이 먼저 끝나면 찍은 장까지만 돌려줍니다 |
 
 - 모드 쪽 `editor=`는 단순히 `game - entryTime[1]`로 바꿉니다. 정확한 변환이 필요하면 `timing`의 타일표로 바꿔 `game=`을 보냅니다.
 - **"다 그려졌다"의 판정**: 다음 세 조건이 두 프레임 연속으로 맞을 때입니다.
@@ -128,7 +128,9 @@ PACL2가 없으면 PACL2가 필요한 `seek`, `capture`, `strip`만 실패합니
 | 카메라가 이상함 | PACL2 "카메라 줌 고정"이 꺼진 경우입니다. 레벨을 다시 열면 자동으로 켜집니다. 자동 설정 결과는 `status`에 나옵니다 |
 | 결과에 `warning: 갱신 확인 실패` | PACL2가 20초 안에 그 시각을 다 그리지 못했습니다. 큰 레벨의 첫 분석 중일 수 있습니다. 잠시 뒤 다시 찍습니다 |
 | `pacl2_changed` | PACL2가 업데이트되어 내부 이름이 바뀌었습니다(확인한 판은 2.5.501). `Main.cs`의 `Pacl2` 클래스 이름들을 새 판에 맞춰야 합니다 |
-| 캡처에 UMM 창이 보임 | 모드가 찍기 전에 UMM 창을 닫습니다. 그래도 보이면 Ctrl+F10으로 닫습니다 |
+| 캡처에 UMM 창이나 다른 모드의 오버레이가 보임 | 0.1.1부터는 게임 카메라만 그려 찍으므로 들어가지 않습니다. `ui=1`·`source=screen`일 때는 모드가 찍기 전에 UMM 창을 닫습니다(그래도 보이면 Ctrl+F10). 다른 모드의 IMGUI 오버레이는 옛 방식에서 숨길 수 없습니다 |
+| HallOfMirrors 구간에 편집기 UI나 앞 화면이 남음 | 0.1.0까지의 문제입니다(편집 모드는 화면 백버퍼에 바로 그려서 HoM 동안 지워지지 않은 버퍼를 찍음). 0.1.1은 켜진 시각부터 쌓아 실제 재생처럼 그립니다. HoM은 원래 앞 화면이 남는 효과라서, 실제 재생에서도 앞 구간 화면이 번진 채 보입니다 |
+| HallOfMirrors 사진이 실제 게임과 조금 다름 | 누적은 60fps 기준입니다. 실제 게임은 모니터 주사율·프레임 제한에 따라 프레임 수가 달라 번지는 정도가 다릅니다. 켜진 지 8초가 넘으면 그 앞 잔상은 배경색으로 대신합니다. 같은 시각이라도 그 앞 화면을 고치면 사진이 바뀝니다 |
 | 게임 창이 최소화되어 있음 | 최소화되거나 포커스가 없어도 찍힙니다 |
 
 ## 6. PACL2를 부르는 방법

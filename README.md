@@ -1,6 +1,6 @@
 # adofai-vfx (beta)
 
-> ⚠️ **베타(0.1.0-beta.2)입니다.** CLI·모드·MCP 서버·스킬 모두 기능과 인자, 도구 이름이 예고 없이 바뀔 수 있고, 게임·PACL2 업데이트로 모드가 동작하지 않을 수 있습니다. MCP 서버와 스킬은 이번 판에 처음 들어간 베타라 더 거칠 수 있습니다. 작업할 레벨은 꼭 복사본으로 쓰세요. 문제는 Issues로 알려 주세요. / **Beta** — the CLI, mod, MCP server and skills may change without notice (the MCP server and skills are new in this release); always work on a copy of your level.
+> ⚠️ **베타(0.1.0-beta.3)입니다.** CLI·모드·MCP 서버·스킬 모두 기능과 인자, 도구 이름이 예고 없이 바뀔 수 있고, 게임·PACL2 업데이트로 모드가 동작하지 않을 수 있습니다. MCP 서버와 스킬은 0.1.0-beta.2에 처음 들어간 베타라 더 거칠 수 있습니다. 작업할 레벨은 꼭 복사본으로 쓰세요. 문제는 Issues로 알려 주세요. / **Beta** — the CLI, mod, MCP server and skills may change without notice (the MCP server and skills are new since 0.1.0-beta.2); always work on a copy of your level.
 
 얼불춤(A Dance of Fire and Ice) `.adofai` 레벨의 이펙트·장식을 명령줄에서 고치는 도구 `vfx`, 실행 중인 게임 편집기·PACL2 타임라인에 붙는 UMM 모드 `VfxBridge`, 그리고 AI 에이전트(Claude Code 등)가 이 둘을 쓰게 해 주는 MCP 서버와 스킬 2개입니다.
 
@@ -118,10 +118,11 @@ node cli/vfx.ts undo ..\work\test\test.adofai
 
 ## 모드 기능과 한계 (요약)
 
-- 할 수 있는 것: 편집기에 레벨 열기·다시 불러오기, PACL2 타임라인을 원하는 시각으로 옮기기, 다 그려진 것을 확인한 뒤 진짜 게임 화면 찍기, 컷 시트, 구간 영상 렌더(ffmpeg), 타일 0부터 실제 재생하며 찍기.
+- 할 수 있는 것: 편집기에 레벨 열기·다시 불러오기, PACL2 타임라인을 원하는 시각으로 옮기기, 다 그려진 것을 확인한 뒤 진짜 게임 화면 찍기(게임 카메라를 직접 그려 찍으므로 편집기 UI·UMM 창·다른 모드 오버레이가 들어가지 않음), 컷 시트, 구간 영상 렌더(ffmpeg), 타일 0부터 실제 재생하며 찍기.
 - 한계:
   - PACL2 타임라인은 행성을 그리지 않습니다. 지나간 타일이 사라지는 범위도 실제와 조금 다릅니다.
   - 파티클처럼 시간에 따라 흐르는 효과는 한 장으로 판단하기 어렵습니다.
+  - HallOfMirrors는 켜진 시각(최대 8초 앞)부터 60fps로 쌓아 실제 재생처럼 그립니다. 실제 게임은 주사율·프레임 제한에 따라 번지는 정도가 조금 다릅니다.
   - PACL2가 업데이트되어 내부 이름이 바뀌면 모드가 `pacl2_changed`를 돌려주고 멈춥니다(확인한 판 2.5.501).
   - 모드는 같은 PC(127.0.0.1)에서 토큰을 가진 프로그램만 받습니다.
   - 모드를 부르는 방법은 MCP 서버의 `game_*` 도구(베타)나 HTTP API 직접 호출입니다.
@@ -132,8 +133,8 @@ node cli/vfx.ts undo ..\work\test\test.adofai
 단위 테스트는 모두 통과하지만, **게임 화면으로 충분히 확인한 것은 일부**입니다.
 
 - **실제 맵 작업에서 써 본 것:** 장식·플랫 연출(장식 그림 만들기, 장식 이동, 물결·갈라지기), 트랙 색, 구간 나누기, 초안 합치기, 단계 스냅숏.
-- **일자 시험맵에서 게임 화면으로 확인한 것:** 필터(SetFilter)·Bloom을 켜고 구간 끝에서 끄기, 박마다 줌 펄스·짧은 필터·Flash·ScreenTile, 카메라 매크로(줌 펀치, 탄력 기울기: 끝나면 원래 줌·각도로 돌아옴).
-- **실전 검증이 부족한 것:** 실제 곡 맵에서 필터 조합이 보기 좋은지, 흔들림(ShakeScreen: 게임 미리보기 화면에 그려지지 않아 확인 못 함), HallOfMirrors, 타일 기준 카메라.
+- **일자 시험맵에서 게임 화면으로 확인한 것:** 필터(SetFilter)·Bloom을 켜고 구간 끝에서 끄기, 박마다 줌 펄스·짧은 필터·Flash·ScreenTile, 카메라 매크로(줌 펀치, 탄력 기울기: 끝나면 원래 줌·각도로 돌아옴), HallOfMirrors(편집기 캡처에서 실제 재생처럼 누적, 60fps 기준).
+- **실전 검증이 부족한 것:** 실제 곡 맵에서 필터 조합이 보기 좋은지, 흔들림(ShakeScreen: 게임 미리보기 화면에 그려지지 않아 확인 못 함), 타일 기준 카메라.
   - 써 보고 결과를 알려 주시면 큰 도움이 됩니다.
 - **알려진 점:** 센 Bloom(세기가 높고 threshold가 낮은 것)은 앞뒤 구간 색으로 칠한 타일까지 하얗게 날릴 수 있습니다. 구간마다 트랙 색을 바꿨다면 Bloom을 약하게 하거나 게임 화면으로 확인하세요.
 

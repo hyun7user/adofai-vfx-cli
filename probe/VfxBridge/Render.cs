@@ -1,5 +1,7 @@
 // render: PACL2 timeline -> video. For every video frame the timeline is moved to that frame's song time, the bridge
-// waits until PACL2 has drawn exactly that time, and the screen is grabbed at the end of the frame. Raw RGB frames go
+// waits until PACL2 has drawn exactly that time, and at the end of the frame the game cameras are rendered into a W x H
+// texture of ours that is kept between frames (0.1.1; HallOfMirrors builds up as in play; source=screen grabs the screen as
+// before). Raw RGB frames go
 // straight into ffmpeg's stdin (no PNG). UI stays hidden for the whole render, vsync and the frame cap are lifted so
 // frames come as fast as the game can draw them, and everything is put back afterwards (also when the render is
 // cancelled, times out or the caller hangs up).
@@ -104,7 +106,11 @@ namespace VfxBridge
             int sw = Screen.width, sh = Screen.height;
             int W = width > 0 ? width : sw; W -= W % 2;
             int H = (int)Math.Round((double)W * sh / sw); H -= H % 2;
-            int ss = Mathf.Clamp(Mathf.CeilToInt((float)W / sw), 1, 4);   // render bigger than the window for 1920/3840
+            int ss = Mathf.Clamp(Mathf.CeilToInt((float)W / sw), 1, 4);   // source=screen: render bigger than the window for 1920/3840
+            // default (0.1.1): the game cameras render straight into a W x H texture of ours that is kept from frame to frame,
+            // so other mods' IMGUI overlays stay out and HallOfMirrors builds up like in real play (see Main.cs GameCams)
+            bool cams = Source(q) != "screen";
+            string homNote = null; bool rendered0 = false;
 
             Pacl2.Ensure();
             double before = Pacl2.CenterSec();
@@ -148,10 +154,16 @@ namespace VfxBridge
 
                 QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
                 hidden = HideUI();
-                rt = new RenderTexture(W, H, 0, RenderTextureFormat.ARGB32);
+                rt = cams ? NewTarget(W, H) : new RenderTexture(W, H, 0, RenderTextureFormat.ARGB32);
                 tex = new Texture2D(W, H, TextureFormat.RGB24, false);
                 ourMove = true;
-                Pacl2.Move(g0);
+                if (cams)
+                {
+                    yield return MoveDrawn(g0);
+                    yield return new WaitForEndOfFrame();
+                    if (HomOn()) { yield return HomPreroll(ed, path, g0, step, rt, v => homNote = v); rendered0 = true; }   // ends with frame 0 in rt
+                }
+                else Pacl2.Move(g0);
                 const double Tol = 1e-4;
                 for (int k = 0; k < n; k++)
                 {
@@ -173,16 +185,17 @@ namespace VfxBridge
                     if (renderCancel) { cancelled = true; break; }
                     yield return new WaitForEndOfFrame();
                     var g = Stopwatch.StartNew();
-                    var shot = ScreenCapture.CaptureScreenshotAsTexture(ss);
+                    var shot = cams ? null : ScreenCapture.CaptureScreenshotAsTexture(ss);
                     var prev = RenderTexture.active;
                     try
                     {
-                        Graphics.Blit(shot, rt);
+                        if (cams) { if (!(k == 0 && rendered0)) RenderCams(rt); }   // no clear in between: HoM keeps building up
+                        else Graphics.Blit(shot, rt);
                         RenderTexture.active = rt;
                         tex.ReadPixels(new Rect(0, 0, W, H), 0, 0, false);
                         tex.Apply(false);
                     }
-                    finally { RenderTexture.active = prev; UnityEngine.Object.Destroy(shot); }
+                    finally { RenderTexture.active = prev; if (shot != null) UnityEngine.Object.Destroy(shot); }
                     var bytes = tex.GetRawTextureData();   // a fresh copy each time
                     grabMs += g.Elapsed.TotalMilliseconds;
                     if (k == 0) loop.Restart();
@@ -223,7 +236,7 @@ namespace VfxBridge
             if (proc.ExitCode != 0 || !File.Exists(outp)) throw new BridgeError("ffmpeg_failed", "ffmpeg 오류(코드 " + proc.ExitCode + "): " + err, 500);
             double secs = clock.Elapsed.TotalSeconds;
             long bytesOut = 0; try { bytesOut = new FileInfo(outp).Length; } catch { }
-            set(new J().B("ok", true).S("out", outp).S("mode", mode).S("codec", codec).N("crf", mode == "lossless" ? -1 : crf).S("preset", mode == "lossless" ? null : preset).S("denoise", denoise).N("bytes", bytesOut).B("audio", !string.IsNullOrEmpty(audio)).N("frames", done).N("fps", fps).N("width", W).N("height", H).N("superSize", ss)
+            set(new J().B("ok", true).S("out", outp).S("mode", mode).S("codec", codec).N("crf", mode == "lossless" ? -1 : crf).S("preset", mode == "lossless" ? null : preset).S("denoise", denoise).N("bytes", bytesOut).B("audio", !string.IsNullOrEmpty(audio)).N("frames", done).N("fps", fps).N("width", W).N("height", H).N("superSize", cams ? 1 : ss).S("capture", cams ? "cameras" : "screen").S("warning", homNote)
                 .N("pitch", pitch).N("game0", g0).N("step", step).N("gameEnd", g0 + done * step).N("seconds", Math.Round(secs, 2))
                 .N("renderFps", Math.Round(done / Math.Max(0.001, secs), 2)).N("loopSeconds", Math.Round(loop.Elapsed.TotalSeconds, 3)).N("encodeWaitSeconds", Math.Round(encodeWait.Elapsed.TotalSeconds, 2))
                 .N("avgGrabMs", Math.Round(grabMs / Math.Max(1, done), 2)).N("avgWaitFrames", Math.Round(waitFrames / Math.Max(1, done), 2))
