@@ -1,15 +1,15 @@
 ---
 name: adofai-effects
-description: 얼불춤(ADOFAI) .adofai 레벨에 이펙트·연출(Flash·SetFilter·Bloom·MoveCamera·ShakeScreen·CustomBackground·HallOfMirrors·트랙 색·장식 이동)을 넣거나 고칠 때 쓴다. 가벼운 판이라 수동이펙트만 한다 — 사람 말을 실제 이벤트·값으로 바꿔 요청한 부분만 고친다. 주력은 가벼운 필터와 플랫 디자인·장식(bgSplit·waveLayers·shapePop·lineSplit·flatWipe)이고, adofai-vfx MCP 도구 순서·안전 규칙과 연출 기법 레시피(레터박스·시네마 바·검은 띠, 줌 펀치·빨려들어갔다 올라오기, 탄력 기울기, 짧은 진동·셰이크, 파티클, 3D 끌어오기, 타일 기준 카메라, 기본 타일 세팅·트랙 페이드, 왼손 표시·엇박 색, 특수색·타일 텍스처, 플랫 디자인, 모션 그래픽, 캐릭터 장식, 장식 그림 만들기, 사물·이야기 장면)를 담고 있다. 예 — "드롭에 플래시 세게", "여기 몽환적으로", "카메라 덜 흔들리게", "지금 보는 데 필터 빼줘", "빌드업 동안 긴장감 있게", "레터박스 넣어줘", "여기 줌 펀치", "탄력 있게 기울여", "배경 갈라지게", "물결 층 깔아줘". 사용자가 스킬 이름을 말하지 않아도 얼불춤 레벨의 이펙트·카메라·필터·장식·VFX 이야기면 쓴다.
+description: 얼불춤(ADOFAI) .adofai 레벨에 이펙트·연출(Flash·SetFilter·Bloom·MoveCamera·ShakeScreen·CustomBackground·HallOfMirrors·트랙 색·장식 이동)을 넣거나 고칠 때 쓴다. 가벼운 판이라 수동이펙트만 한다 — 사람 말을 실제 이벤트·값으로 바꿔 요청한 부분만 고친다. 기본은 가벼운 필터와 플랫 디자인·장식(bgSplit·waveLayers·shapePop·lineSplit·flatWipe)이고, adofai-vfx MCP 도구 순서·안전 규칙과 연출 기법 레시피(레터박스·시네마 바·검은 띠, 줌 펀치·빨려들어갔다 올라오기, 탄력 기울기, 짧은 진동·셰이크, 파티클, 3D 끌어오기, 타일 기준 카메라, 기본 타일 세팅·트랙 페이드, 왼손 표시·엇박 색, 특수색·타일 텍스처, 플랫 디자인, 모션 그래픽, 캐릭터 장식, 장식 그림 만들기, 사물·이야기 장면)를 담고 있다. 예 — "드롭에 플래시 세게", "여기 몽환적으로", "카메라 덜 흔들리게", "지금 보는 데 필터 빼줘", "빌드업 동안 긴장감 있게", "레터박스 넣어줘", "여기 줌 펀치", "탄력 있게 기울여", "배경 갈라지게", "물결 층 깔아줘". 사용자가 스킬 이름을 말하지 않아도 얼불춤 레벨의 이펙트·카메라·필터·장식·VFX 이야기면 쓴다.
 ---
 
 # 얼불춤 이펙트 넣기 (가벼운 판)
 
-이 스킬은 **가벼운 판**이다: 사람 말을 듣고 그 부분만 고치는 수동 작업과 기법·장식 레시피만 담았다. 원 개발 환경의 오토이펙트(구간 전체에 관행대로 깔기)와 관행 규칙은 공개판에 없다.
+이 스킬은 **가벼운 판**이다: 사람 말을 듣고 그 부분만 고치는 수동 작업과 기법·장식 레시피만 담았다. 구간 전체에 관행대로 까는 오토이펙트와 관행 규칙은 없다.
 
-**주력 방향**: 기본 연출은 **가벼운 필터 + 플랫 디자인·장식**이다. 장식·플랫 매크로(배경 갈라지기 `bgSplit`·물결 층 `waveLayers`·도형 팝 `shapePop`·선 가르기 `lineSplit`·단색 와이프 `flatWipe`, [deco.md](references/techniques/deco.md#플랫-디자인))를 먼저 쓰고, 길게 켜 둘 필터는 없거나 가벼운 것 하나(Bloom 약하게, HallOfMirrors 없음)로 둔다. 센 필터 조합(필터 2~3개·HallOfMirrors·글리치 연속)은 사람이 원할 때만 넣는다. 장식 그림은 `vfx_deco_gen`(도형·팔레트·선·화면 조각·물결 띠, [decorations.md](references/decorations.md))으로 만든다.
+**기본 방향**: 기본 연출은 **가벼운 필터 + 플랫 디자인·장식**이다. 장식·플랫 매크로(배경 갈라지기 `bgSplit`·물결 층 `waveLayers`·도형 팝 `shapePop`·선 가르기 `lineSplit`·단색 와이프 `flatWipe`, [deco.md](references/techniques/deco.md#플랫-디자인))를 먼저 쓰고, 길게 켜 둘 필터는 없거나 가벼운 것 하나(Bloom 약하게, HallOfMirrors 없음)로 둔다. 센 필터 조합(필터 2~3개·HallOfMirrors·글리치 연속)은 사람이 원할 때만 넣는다. 장식 그림은 `vfx_deco_gen`(도형·팔레트·선·화면 조각·물결 띠, [decorations.md](references/decorations.md))으로 만든다.
 
-**기법 요청**("레터박스", "줌 펀치", "타일 기준 카메라" 등)이면 [references/techniques.md](references/techniques.md) 색인 → 해당 분야 파일 하나만 연다. 기준은 지금 사용자의 미감 > 원문이고, 기법 문서 수정은 제안 → 사람 승인으로만 한다. 기법의 박 길이는 **정규화 박**(BPM 을 2^n 배로 [150, 300)에 넣은 BPM 의 180° 한 타일; 매크로가 알아서 바꿔 넣음, 색인 "공통 규칙")이다. **캐릭터**는 사용자가 준비한 캐릭터 에셋이 있을 때만 쓴다: 없으면 제안하지 않고 도형으로 만들지도 않으며, 있으면 부위(머리·몸·팔·눈·입) 그림만 짧게 묻는다.
+**기법 요청**("레터박스", "줌 펀치", "타일 기준 카메라" 등)이면 [references/techniques.md](references/techniques.md) 색인 → 해당 분야 파일 하나만 연다. 지금 사용자의 취향이 기법 문서보다 우선한다. 기법 문서는 제안하고 사람이 승인한 것만 고친다. 기법의 박 길이는 **정규화 박**(BPM 을 2^n 배로 [150, 300)에 넣은 BPM 의 180° 한 타일; 매크로가 알아서 바꿔 넣음, 색인 "공통 규칙")이다. **캐릭터**는 사용자가 준비한 캐릭터 에셋이 있을 때만 쓴다: 없으면 제안하지 않고 도형으로 만들지도 않으며, 있으면 부위(머리·몸·팔·눈·입) 그림만 짧게 묻는다.
 
 맵 전체 연출을 단계별로(구간 나누기 → 인터뷰 설계 → 초안 → 합체 → 다듬기) 하려면 **adofai-direct** 스킬이 진행하고, 이 스킬은 그 3단계 초안 구현과 5단계 다듬기를 이 문서의 수동 순서와 기법 문서로 맡는다.
 
@@ -63,6 +63,7 @@ description: 얼불춤(ADOFAI) .adofai 레벨에 이펙트·연출(Flash·SetFil
 | 기법 원문(사람이 쓴 정의, 읽기 전용) | [references/techniques.original.md](references/techniques.original.md) |
 | 장식 그림 만들기(`vfx_deco_gen`: 도형·팔레트·선·프레임·화면 조각·물결 띠)와 넣기 | [references/decorations.md](references/decorations.md) |
 | 사물·이야기 단위 장면 말을 장식 연출로(채보 반복 칸, 그림 품질·시트 점검, 움직임 길이·BPM 배수 보정) | [references/scenes.md](references/scenes.md) |
+| MCP 도구의 옵션·결과 필드·좌표·게임 도구 한계(도구 설명은 짧고 자세한 것은 여기) | MCP `vfx_help`(topic 없이 = 주제 목록; start·edit·coords·deco·game·time·analyze·pipeline·pacl2) |
 
 ## 6. 주의
 

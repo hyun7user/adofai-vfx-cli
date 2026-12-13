@@ -25,10 +25,10 @@ Please do not attach other people's levels, music or images. If you can, reprodu
 <!-- 오류 메시지 전체, 스크린샷이나 영상이 있으면 더 좋습니다 -->
 
 ### 버전 (Versions)
-- adofai-vfx: <!-- 예: v0.1.0-beta.3 또는 커밋 -->
+- adofai-vfx: <!-- 예: v0.1.0-beta.4 또는 커밋 -->
 - Node.js:
 - 게임(ADOFAI) 버전 / 베타 브랜치 여부:
 - PACL2:
 - JALib:
-- VfxBridge 모드:
+- VfxBridge 모드: <!-- 예: 0.2.0 (UMM 창이나 Info.json) -->
 - 운영체제:

@@ -41,6 +41,11 @@ try {
   {
     const v0 = vanillaCheck(new AdofaiDoc(lvl([flash(4), { floor: 3, eventType: 'Checkpoint' }])));
     ok(v0.verdict === 'ok' && v0.findings.length === 0, `순정 레벨(Flash·Checkpoint) → 순정 OK (${v0.findings.length}개)`);
+    // the vanilla list is the game's event list (gameevents.json), not a fixed set: KillPlayer / SetFloorIcon, and a field only the game knows
+    const vg = vanillaCheck(new AdofaiDoc(lvl([{ floor: 3, eventType: 'KillPlayer' }, { floor: 4, eventType: 'SetFloorIcon' },
+      { floor: 5, eventType: 'RecolorTrack', trackTextureScale: 1 }])));
+    ok(vg.verdict === 'ok' && !vg.findings.some((f) => f.kind === 'unknownEvent' || f.kind === 'unknownField'),
+      `게임 이벤트 목록에 있는 KillPlayer·SetFloorIcon·RecolorTrack.trackTextureScale → 순정 OK (${vg.findings.map((f) => f.what).join(', ') || '없음'})`);
     const v1 = vanillaCheck(new AdofaiDoc(lvl([
       flash(4, { zzzUnknown: 1 }),
       { floor: 2, eventType: 'KeyLimiter', angleOffset: 0 },

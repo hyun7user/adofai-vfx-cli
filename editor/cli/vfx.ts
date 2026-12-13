@@ -32,7 +32,7 @@ import { requiredMods, modsFor } from '../src/core/mods.ts';
 import type { Problem } from '../src/core/fields.ts';
 import { nodeCodec, jpegSize, imageMainColor } from './png.ts';
 import { History, StepError, sha1, MAX_ENTRIES, MAX_BYTES } from './history.ts';
-import { NodeFolder } from './nodefs.ts';
+import { NodeFolder, atomicWriteFileSync } from './nodefs.ts';
 import { loadFeatures, writePng, AudioError } from './audio.ts';
 import { analyzeLevel, BAND_NAMES, isVisualFx, lateText } from '../src/core/audio.ts';
 import type { AudioReport } from '../src/core/audio.ts';
@@ -1997,8 +1997,8 @@ function cmdUndoRedo(pos: string[], o: Opts, dir: 'undo' | 'redo') {
     if (sideKeep.size) res.keptFiles = [...sideKeep].map(([p, b]) => H.keepExternal(new Uint8Array(b), p));
     if (orig && CTX.opt.force && sha1(orig) !== (dir === 'undo' ? ix.entries[ix.cursor - 1].after : ix.entries[ix.cursor].before)) kept = H.keepExternal(orig);
     const dirn = path.dirname(file);
-    for (const [p, data] of files) { const f = path.join(dirn, ...p.split('/')); if (data === null) fs.rmSync(f, { force: true }); else { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); } }
-    if (cur === null) fs.rmSync(file, { force: true }); else fs.writeFileSync(file, cur);
+    for (const [p, data] of files) { const f = path.join(dirn, ...p.split('/')); if (data === null) fs.rmSync(f, { force: true }); else { fs.mkdirSync(path.dirname(f), { recursive: true }); atomicWriteFileSync(f, data); } }
+    if (cur === null) fs.rmSync(file, { force: true }); else atomicWriteFileSync(file, cur);
     ix.cursor = cursor; H.save(ix);
     res.saved = true; if (kept) res.kept = kept;
   }
@@ -2038,7 +2038,7 @@ const HELP = `vfx — ADOFAI 이펙트 편집 명령줄 도구 (편집기와 같
                                               화면(HallOfMirrors 등)·배경·트랙 색·보이는 장식과 속성·진행 중인 duration 이벤트,
                                               그리고 각 상태를 만든 이벤트 id(vfx show 와 같은 id). --sec 는 편집기 초.
                                               --only: camera filters bloom flash screen background track decorations active
-                                              (웹 미리보기와 같은 상태 계산. 화면 효과의 실제 모양은 게임 도구로 확인)
+                                              (상태 계산만 함. 화면 효과의 실제 모양은 게임 도구로 확인)
   vfx macros   [이름]                          매크로 목록 / 인자·실측 기본값
   vfx settings <레벨> [키 …]                  레벨 설정 보기 (키를 주면 그 키의 값과 허용 값)
   vfx settings <레벨> key=value … [key+=N] [-key] [--dry-run]
@@ -2135,9 +2135,9 @@ const CMD_OPTS: Record<string, string[]> = {
   chart_profile: ['beats', 'step', 'by', 'with-audio', 'no-cache', 'fast', 'min-run', 'dup', 'turn', 'no-camera', 'limit', 'all', 'beatmap', 'detail', 'events'],
 };
 async function main(argv: string[]) {
-  if (argv[0] === 'db') { CTX.writeErr('vfx db(맵 분석 DB)는 이 공개판에 들어 있지 않습니다.\n'); setCode(2); return; }
-  if (argv[0] === 'looks') { CTX.writeErr('vfx looks 는 이 공개판에 들어 있지 않습니다(맵 분석 DB 통계에 기대는 도구라 뺐습니다).' + String.fromCharCode(10)); setCode(2); return; }
-  if (argv[0] === 'accents') { CTX.writeErr('vfx accents 는 이 공개판에 들어 있지 않습니다(맵 분석 DB 통계에 기대는 도구라 뺐습니다).' + String.fromCharCode(10)); setCode(2); return; }
+  if (argv[0] === 'db') { CTX.writeErr('vfx db(맵 분석 DB)는 이 저장소에 들어 있지 않습니다.\n'); setCode(2); return; }
+  if (argv[0] === 'looks') { CTX.writeErr('vfx looks 는 이 저장소에 들어 있지 않습니다(맵 분석 DB 통계가 필요한 도구).' + String.fromCharCode(10)); setCode(2); return; }
+  if (argv[0] === 'accents') { CTX.writeErr('vfx accents 는 이 저장소에 들어 있지 않습니다(맵 분석 DB 통계가 필요한 도구).' + String.fromCharCode(10)); setCode(2); return; }
   if (argv[0] === 'sections') { const { runSections } = await import('./sections.ts'); setCode(await runSections(argv.slice(1), { cwd: CTX.cwd, out: CTX.write, err: CTX.writeErr })); return; }
   if (argv[0] === 'comments') { const { runComments } = await import('./comments.ts'); setCode(await runComments(argv.slice(1), { cwd: CTX.cwd, out: CTX.write, err: CTX.writeErr, vfx: innerVfx })); return; }
   if (argv[0] === 'stage') { const { runStage } = await import('./stage.ts'); setCode(await runStage(argv.slice(1), { cwd: CTX.cwd, out: CTX.write, err: CTX.writeErr })); return; }

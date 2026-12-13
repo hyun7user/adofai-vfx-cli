@@ -8,6 +8,16 @@ export const EDITOR = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
 export const STUDY = path.resolve(EDITOR, '..');
 export const VFX = path.join(EDITOR, 'cli', 'vfx.ts');
 export const log = (...a) => process.stderr.write('[vfx-mcp] ' + a.join(' ') + '\n');
+/** numeric environment variable in [min, max] (int: rounded down); unset, empty or not a number → def.
+ *  Same rule as cli/envnum.ts, so a typo or an extreme value never turns a limit off or hangs a call. */
+export function envNum(name, def, min, max, int = false, env = process.env) {
+  const raw = env[name];
+  if (raw === undefined || String(raw).trim() === '') return def;
+  let v = Number(String(raw).trim());
+  if (!Number.isFinite(v)) return def;
+  if (int) v = Math.floor(v);
+  return Math.min(max, Math.max(min, v));
+}
 
 // ---- tool arguments -> vfx arguments
 export const lvl = (a) => { if (!a?.level) throw new Error('level(레벨 .adofai 파일 경로)이 필요합니다'); return path.resolve(String(a.level)); };
@@ -23,9 +33,9 @@ export function pairs(a) {
 }
 
 // ---- schema pieces shared by several tools
-export const LEVEL = { type: 'string', description: '레벨 .adofai 파일의 절대 경로' };
-export const DRY = { type: 'boolean', description: '저장하지 않고 결과만 보기' };
-export const FORCE = { type: 'boolean', description: '검증 오류·모르는 필드가 있어도 저장 (이유가 있을 때만)' };
+export const LEVEL = { type: 'string', description: '레벨 .adofai 절대 경로' };
+export const DRY = { type: 'boolean', description: '저장하지 않고 결과만 (쓰기 전에 먼저)' };
+export const FORCE = { type: 'boolean', description: '검증 오류가 있어도 저장. 이유가 분명할 때만' };
 
 // ---- results
 export const IMG = (buf) => ({ type: 'image', data: Buffer.isBuffer(buf) ? buf.toString('base64') : buf, mimeType: 'image/png' });

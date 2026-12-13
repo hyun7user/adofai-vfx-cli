@@ -1,0 +1,1012 @@
+{
+ "about": "ADOFAI level event names the game itself defines: per vanilla event the fields it writes to level files with their property type, and enum value lists. Names only (no defaults, ranges or labels): what level files contain, like refdict.json. vfx validate uses it to WARN instead of ERROR for an event / field / enum value no reference level used but the game knows.",
+ "game": "3.4.0",
+ "pacl2": "2.5.501",
+ "source": "VfxBridge events_info (node editor/tools/events-info.mjs) -> node editor/tools/events-diff.mjs --write-allow",
+ "enums": {
+  "DecPlacementType": [
+   "Tile",
+   "Global",
+   "RedPlanet",
+   "BluePlanet",
+   "GreenPlanet",
+   "Camera",
+   "CameraAspect",
+   "LastPosition"
+  ],
+  "DecorationBlendMode": [
+   "None",
+   "Screen",
+   "LinearDodge",
+   "Overlay",
+   "SoftLight",
+   "Difference",
+   "Multiply"
+  ],
+  "MaskingType": [
+   "None",
+   "Mask",
+   "VisibleInsideMask",
+   "VisibleOutsideMask"
+  ],
+  "HitboxType": [
+   "None",
+   "Kill",
+   "Event"
+  ],
+  "HitboxTriggerType": [
+   "Once",
+   "PerTouch",
+   "Repeat"
+  ],
+  "HitboxDetectTarget": [
+   "Planet",
+   "Decoration"
+  ],
+  "HitboxTargetPlanet": [
+   "Any",
+   "Center",
+   "Orbiting"
+  ],
+  "Hitbox": [
+   "Box",
+   "Circle",
+   "Capsule"
+  ],
+  "ObjectDecorationType": [
+   "Floor",
+   "Planet",
+   "PlayerBubble"
+  ],
+  "PlanetDecorationColorType": [
+   "DefaultRed",
+   "DefaultBlue",
+   "Gold",
+   "Overseer",
+   "Custom"
+  ],
+  "FloorDecorationType": [
+   "Normal",
+   "Midspin"
+  ],
+  "FloorDecorationColorType": [
+   "Single",
+   "Glow",
+   "Blink",
+   "Switch",
+   "Rainbow",
+   "Volume"
+  ],
+  "TrackStyle": [
+   "Standard",
+   "Neon",
+   "NeonLight",
+   "Basic",
+   "Gems",
+   "Minimal"
+  ],
+  "CustomFloorIcon": [
+   "None",
+   "Snail",
+   "DoubleSnail",
+   "Rabbit",
+   "DoubleRabbit",
+   "Swirl",
+   "Checkpoint",
+   "HoldArrowShort",
+   "HoldArrowLong",
+   "HoldReleaseShort",
+   "HoldReleaseLong",
+   "MultiPlanetTwo",
+   "MultiPlanetThreeMore",
+   "Portal"
+  ],
+  "ParticleSimulationSpace": [
+   "Local",
+   "World"
+  ],
+  "ParticleShape": [
+   "Rectangle",
+   "Circle"
+  ],
+  "ParticleSystemShapeMultiModeValue": [
+   "Random",
+   "Loop",
+   "PingPong",
+   "BurstSpread"
+  ],
+  "MaskingType@AddParticle.maskingType": [
+   "None",
+   "VisibleInsideMask",
+   "VisibleOutsideMask"
+  ],
+  "FontName": [
+   "Default",
+   "Arial",
+   "ComicSansMS",
+   "CourierNew",
+   "Georgia",
+   "Impact",
+   "TimesNewRoman"
+  ],
+  "TrackAnimationType": [
+   "None",
+   "Assemble",
+   "Assemble_Far",
+   "Extend",
+   "Grow",
+   "Grow_Spin",
+   "Fade",
+   "Drop",
+   "Rise"
+  ],
+  "TrackAnimationType2": [
+   "None",
+   "Scatter",
+   "Scatter_Far",
+   "Retract",
+   "Shrink",
+   "Shrink_Spin",
+   "Fade"
+  ],
+  "Ease": [
+   "Linear",
+   "InSine",
+   "OutSine",
+   "InOutSine",
+   "InQuad",
+   "OutQuad",
+   "InOutQuad",
+   "InCubic",
+   "OutCubic",
+   "InOutCubic",
+   "InQuart",
+   "OutQuart",
+   "InOutQuart",
+   "InQuint",
+   "OutQuint",
+   "InOutQuint",
+   "InExpo",
+   "OutExpo",
+   "InOutExpo",
+   "InCirc",
+   "OutCirc",
+   "InOutCirc",
+   "InElastic",
+   "OutElastic",
+   "InOutElastic",
+   "InBack",
+   "OutBack",
+   "InOutBack",
+   "InBounce",
+   "OutBounce",
+   "InOutBounce",
+   "Flash",
+   "InFlash",
+   "OutFlash",
+   "InOutFlash"
+  ],
+  "TrackColorType": [
+   "Single",
+   "Stripes",
+   "Glow",
+   "Blink",
+   "Switch",
+   "Rainbow",
+   "Volume"
+  ],
+  "TrackColorPulse": [
+   "None",
+   "Forward",
+   "Backward"
+  ],
+  "BgDisplayMode": [
+   "FitToScreen",
+   "Unscaled",
+   "Tiled"
+  ],
+  "FlashPlane": [
+   "Foreground",
+   "Background"
+  ],
+  "FreeroamShape": [
+   "Square"
+  ],
+  "HitSound": [
+   "Hat",
+   "Kick",
+   "Shaker",
+   "Sizzle",
+   "Chuck",
+   "ShakerLoud",
+   "None",
+   "Hammer",
+   "KickChroma",
+   "SnareAcoustic2",
+   "Sidestick",
+   "Stick",
+   "ReverbClack",
+   "Squareshot",
+   "PowerDown",
+   "PowerUp",
+   "KickHouse",
+   "KickRupture",
+   "HatHouse",
+   "SnareHouse",
+   "SnareVapor",
+   "ClapHit",
+   "ClapHitEcho",
+   "ReverbClap",
+   "FireTile",
+   "IceTile",
+   "VehiclePositive",
+   "VehicleNegative"
+  ],
+  "AngleCorrectionDirection": [
+   "None",
+   "Forward",
+   "Backward"
+  ],
+  "CamMovementType": [
+   "Player",
+   "Tile",
+   "Global",
+   "LastPosition",
+   "LastPositionNoRotation"
+  ],
+  "TileRelativeTo": [
+   "ThisTile",
+   "Start",
+   "End"
+  ],
+  "PlanetCount": [
+   "TwoPlanets",
+   "ThreePlanets"
+  ],
+  "RepeatType": [
+   "Beat",
+   "Floor"
+  ],
+  "TargetPlanet": [
+   "FirePlanet",
+   "IcePlanet",
+   "GreenPlanet",
+   "All"
+  ],
+  "Filter": [
+   "Grayscale",
+   "Sepia",
+   "Invert",
+   "VHS",
+   "EightiesTV",
+   "FiftiesTV",
+   "Arcade",
+   "LED",
+   "Rain",
+   "Blizzard",
+   "PixelSnow",
+   "Compression",
+   "Glitch",
+   "Pixelate",
+   "Waves",
+   "Static",
+   "Grain",
+   "MotionBlur",
+   "Fisheye",
+   "Aberration",
+   "Drawing",
+   "Neon",
+   "Handheld",
+   "NightVision",
+   "Funk",
+   "Tunnel",
+   "Weird3D",
+   "Blur",
+   "BlurFocus",
+   "GaussianBlur",
+   "HexagonBlack",
+   "Posterize",
+   "Sharpen",
+   "Contrast",
+   "EdgeBlackLine",
+   "OilPaint",
+   "SuperDot",
+   "WaterDrop",
+   "LightWater",
+   "Petals",
+   "PetalsInstant"
+  ],
+  "FilterTargetType": [
+   "Camera",
+   "Decoration"
+  ],
+  "FilterPlane": [
+   "Foreground",
+   "Background"
+  ],
+  "GameSound": [
+   "Hitsound",
+   "Midspin"
+  ],
+  "HoldStartSound": [
+   "Fuse",
+   "None"
+  ],
+  "HoldLoopSound": [
+   "Fuse",
+   "None"
+  ],
+  "HoldEndSound": [
+   "Fuse",
+   "None"
+  ],
+  "HoldMidSound": [
+   "Fuse",
+   "SingSing",
+   "None"
+  ],
+  "HoldMidSoundType": [
+   "Once",
+   "Repeat"
+  ],
+  "HoldMidSoundTimingRelativeTo": [
+   "Start",
+   "End"
+  ],
+  "InputEventTarget": [
+   "Any",
+   "Action1",
+   "Action2",
+   "Confirm",
+   "Up",
+   "Down",
+   "Left",
+   "Right"
+  ],
+  "InputEventState": [
+   "Down",
+   "Up"
+  ],
+  "ParticlePlayMode": [
+   "Start",
+   "Stop",
+   "Clear"
+  ],
+  "EasePartBehavior": [
+   "Mirror",
+   "Repeat"
+  ],
+  "SpeedType": [
+   "Bpm",
+   "Multiplier"
+  ]
+ },
+ "events": {
+  "AddComponent": {
+   "component": "String",
+   "properties": "String",
+   "duration": "Float",
+   "angleOffset": "Float"
+  },
+  "AddDecoration": {
+   "decorationImage": "File",
+   "tag": "String",
+   "position": "Vector2",
+   "relativeTo": "Enum:DecPlacementType",
+   "floor": "Int",
+   "stickToFloor": "Bool",
+   "pivotOffset": "Vector2",
+   "rotation": "Float",
+   "lockRotation": "Bool",
+   "scale": "Vector2",
+   "originalSize": "Vector2",
+   "cropPivotOffset": "Vector2",
+   "lockScale": "Bool",
+   "tile": "Vector2",
+   "color": "Color",
+   "opacity": "Float",
+   "depth": "Int",
+   "syncFloorDepth": "Bool",
+   "parallax": "Vector2",
+   "parallaxOffset": "Vector2",
+   "imageSmoothing": "Bool",
+   "blendMode": "Enum:DecorationBlendMode",
+   "maskingType": "Enum:MaskingType",
+   "maskingTarget": "String",
+   "useMaskingDepth": "Bool",
+   "maskingFrontDepth": "Int",
+   "maskingBackDepth": "Int",
+   "hitbox": "Enum:HitboxType",
+   "hitboxTriggerType": "Enum:HitboxTriggerType",
+   "hitboxRepeatInterval": "Float",
+   "hitboxEventTag": "String",
+   "hitboxDetectTarget": "Enum:HitboxDetectTarget",
+   "hitboxTargetPlanet": "Enum:HitboxTargetPlanet",
+   "hitboxDecoTag": "String",
+   "failHitboxType": "Enum:Hitbox",
+   "failHitboxScale": "Vector2",
+   "failHitboxOffset": "Vector2",
+   "failHitboxRotation": "Float",
+   "components": "String"
+  },
+  "AddObject": {
+   "objectType": "Enum:ObjectDecorationType",
+   "bubbleAppearStartOffset": "Int",
+   "bubbleAppearEndOffset": "Int",
+   "bubbleDisappearOffset": "Int",
+   "bubbleSpawnOffset": "Int",
+   "tag": "String",
+   "planetColorType": "Enum:PlanetDecorationColorType",
+   "planetColor": "Color",
+   "planetTailColor": "Color",
+   "trackType": "Enum:FloorDecorationType",
+   "trackAngle": "Float",
+   "trackColorType": "Enum:FloorDecorationColorType",
+   "trackColor": "Color",
+   "secondaryTrackColor": "Color",
+   "trackColorAnimDuration": "Float",
+   "trackOpacity": "Float",
+   "trackStyle": "Enum:TrackStyle",
+   "trackIcon": "Enum:CustomFloorIcon",
+   "trackIconAngle": "Float",
+   "trackIconFlipped": "Bool",
+   "trackRedSwirl": "Bool",
+   "trackGraySetSpeedIcon": "Bool",
+   "trackSetSpeedIconBpm": "Float",
+   "trackGlowEnabled": "Bool",
+   "trackGlowColor": "Color",
+   "trackIconOutlines": "Bool",
+   "position": "Vector2",
+   "relativeTo": "Enum:DecPlacementType",
+   "floor": "Int",
+   "pivotOffset": "Vector2",
+   "rotation": "Float",
+   "lockRotation": "Bool",
+   "scale": "Vector2",
+   "lockScale": "Bool",
+   "depth": "Int",
+   "syncFloorDepth": "Bool",
+   "parallax": "Vector2",
+   "parallaxOffset": "Vector2"
+  },
+  "AddParticle": {
+   "playbackControl": "ParticlePlayback",
+   "tag": "String",
+   "decorationImage": "File",
+   "randomTextureTiling": "Vector2",
+   "simulationSpace": "Enum:ParticleSimulationSpace",
+   "startRotation": "FloatPair",
+   "color": "MinMaxGradient",
+   "velocityLimitOverLifetime": "FloatPair",
+   "colorOverLifetime": "MinMaxGradient",
+   "sizeOverLifetime": "FloatPair",
+   "maxParticles": "Int",
+   "autoPlay": "Bool",
+   "playDuration": "Float",
+   "loop": "Bool",
+   "particleLifetime": "FloatPair",
+   "particleSize": "FloatPair",
+   "velocity": "Vector2Range",
+   "rotationOverTime": "FloatPair",
+   "shapeType": "Enum:ParticleShape",
+   "shapeRadius": "Float",
+   "arc": "Float",
+   "arcMode": "Enum:ParticleSystemShapeMultiModeValue",
+   "emissionRate": "FloatPair",
+   "simulationSpeed": "Float",
+   "randomSeed": "Int",
+   "position": "Vector2",
+   "relativeTo": "Enum:DecPlacementType",
+   "floor": "Int",
+   "pivotOffset": "Vector2",
+   "rotation": "Float",
+   "scale": "Vector2",
+   "depth": "Int",
+   "parallax": "Vector2",
+   "parallaxOffset": "Vector2",
+   "maskingType": "Enum:MaskingType@AddParticle.maskingType",
+   "lockRotation": "Bool",
+   "lockScale": "Bool"
+  },
+  "AddText": {
+   "decText": "String",
+   "tag": "String",
+   "font": "Enum:FontName",
+   "position": "Vector2",
+   "relativeTo": "Enum:DecPlacementType",
+   "floor": "Int",
+   "pivotOffset": "Vector2",
+   "rotation": "Float",
+   "lockRotation": "Bool",
+   "scale": "Vector2",
+   "lockScale": "Bool",
+   "color": "Color",
+   "opacity": "Float",
+   "depth": "Int",
+   "parallax": "Vector2",
+   "parallaxOffset": "Vector2"
+  },
+  "AnimateTrack": {
+   "floor": "Int",
+   "trackAnimation": "Enum:TrackAnimationType",
+   "beatsAhead": "Float",
+   "trackDisappearAnimation": "Enum:TrackAnimationType2",
+   "beatsBehind": "Float"
+  },
+  "AutoPlayTiles": {
+   "floor": "Int",
+   "enabled": "Bool",
+   "showStatusText": "Bool",
+   "safetyTiles": "Bool"
+  },
+  "Bloom": {
+   "floor": "Int",
+   "enabled": "Bool",
+   "threshold": "Float",
+   "intensity": "Float",
+   "color": "Color",
+   "duration": "Float",
+   "ease": "Enum:Ease",
+   "angleOffset": "Float",
+   "eventTag": "String"
+  },
+  "Bookmark": {
+   "floor": "Int"
+  },
+  "CallMethod": {
+   "method": "String",
+   "angleOffset": "Float"
+  },
+  "ChangeTrack": {
+   "floor": "Int",
+   "trackColorType": "Enum:TrackColorType",
+   "trackColor": "Color",
+   "secondaryTrackColor": "Color",
+   "trackColorAnimDuration": "Float",
+   "trackColorPulse": "Enum:TrackColorPulse",
+   "trackPulseLength": "Int",
+   "trackStyle": "Enum:TrackStyle",
+   "trackAnimation": "Enum:TrackAnimationType",
+   "beatsAhead": "Float",
+   "trackDisappearAnimation": "Enum:TrackAnimationType2",
+   "beatsBehind": "Float"
+  },
+  "Checkpoint": {
+   "floor": "Int",
+   "tileOffset": "Int"
+  },
+  "ColorTrack": {
+   "floor": "Int",
+   "trackColorType": "Enum:TrackColorType",
+   "trackColor": "Color",
+   "secondaryTrackColor": "Color",
+   "trackColorAnimDuration": "Float",
+   "trackColorPulse": "Enum:TrackColorPulse",
+   "trackPulseLength": "Int",
+   "trackStyle": "Enum:TrackStyle",
+   "trackTexture": "File",
+   "trackTextureScale": "Float",
+   "trackGlowIntensity": "Float",
+   "floorIconOutlines": "Bool",
+   "justThisTile": "Bool"
+  },
+  "CustomBackground": {
+   "floor": "Int",
+   "color": "Color",
+   "bgImage": "File",
+   "imageColor": "Color",
+   "parallax": "Vector2",
+   "bgDisplayMode": "Enum:BgDisplayMode",
+   "imageSmoothing": "Bool",
+   "lockRot": "Bool",
+   "loopBG": "Bool",
+   "scalingRatio": "Int",
+   "originalSize": "Vector2",
+   "angleOffset": "Float",
+   "eventTag": "String"
+  },
+  "EditorComment": {
+   "floor": "Int",
+   "comment": "LongString"
+  },
+  "EmitParticle": {
+   "floor": "Int",
+   "tag": "String",
+   "count": "Int",
+   "eventTag": "String",
+   "angleOffset": "Float"
+  },
+  "Flash": {
+   "floor": "Int",
+   "duration": "Float",
+   "plane": "Enum:FlashPlane",
+   "startColor": "Color",
+   "startOpacity": "Float",
+   "endColor": "Color",
+   "endOpacity": "Float",
+   "angleOffset": "Float",
+   "ease": "Enum:Ease",
+   "eventTag": "String"
+  },
+  "FreeRoam": {
+   "floor": "Int",
+   "duration": "Int",
+   "shape": "Enum:FreeroamShape",
+   "size": "Vector2",
+   "positionOffset": "Vector2",
+   "outTime": "Int",
+   "outEase": "Enum:Ease",
+   "outCam": "Bool",
+   "hitsoundOnBeats": "Enum:HitSound",
+   "hitsoundOffBeats": "Enum:HitSound",
+   "countdownTicks": "Int",
+   "angleCorrectionDir": "Enum:AngleCorrectionDirection"
+  },
+  "FreeRoamRemove": {
+   "floor": "Int",
+   "position": "Vector2",
+   "size": "Vector2"
+  },
+  "FreeRoamTwirl": {
+   "floor": "Int",
+   "position": "Vector2"
+  },
+  "FreeRoamWarning": {
+   "floor": "Int",
+   "position": "Vector2"
+  },
+  "HallOfMirrors": {
+   "floor": "Int",
+   "enabled": "Bool",
+   "angleOffset": "Float",
+   "eventTag": "String"
+  },
+  "Hide": {
+   "floor": "Int",
+   "hideJudgment": "Bool",
+   "hideTileIcon": "Bool"
+  },
+  "Hold": {
+   "floor": "Int",
+   "duration": "Int",
+   "distanceMultiplier": "Int",
+   "landingAnimation": "Bool"
+  },
+  "KillPlayer": {
+   "playAnimation": "Bool",
+   "failMessage": "String",
+   "eventTag": "String"
+  },
+  "MoveCamera": {
+   "floor": "Int",
+   "duration": "Float",
+   "relativeTo": "Enum:CamMovementType",
+   "position": "Vector2",
+   "rotation": "Float",
+   "zoom": "Float",
+   "angleOffset": "Float",
+   "ease": "Enum:Ease",
+   "dontDisable": "Bool",
+   "minVfxOnly": "Bool",
+   "eventTag": "String"
+  },
+  "MoveDecorations": {
+   "floor": "Int",
+   "duration": "Float",
+   "tag": "String",
+   "visible": "Bool",
+   "relativeTo": "Enum:DecPlacementType",
+   "decorationImage": "File",
+   "originalSize": "Vector2",
+   "cropPivotOffset": "Vector2",
+   "positionOffset": "Vector2",
+   "pivotOffset": "Vector2",
+   "rotationOffset": "Float",
+   "scale": "Vector2",
+   "color": "Color",
+   "opacity": "Float",
+   "depth": "Int",
+   "parallax": "Vector2",
+   "parallaxOffset": "Vector2",
+   "angleOffset": "Float",
+   "ease": "Enum:Ease",
+   "imageSmoothing": "Bool",
+   "eventTag": "String",
+   "maskingType": "Enum:MaskingType",
+   "maskingTarget": "String",
+   "useMaskingDepth": "Bool",
+   "maskingFrontDepth": "Int",
+   "maskingBackDepth": "Int"
+  },
+  "MoveTrack": {
+   "floor": "Int",
+   "startTile": "Enum:TileRelativeTo",
+   "endTile": "Enum:TileRelativeTo",
+   "gapLength": "Int",
+   "duration": "Float",
+   "positionOffset": "Vector2",
+   "rotationOffset": "Float",
+   "scale": "Vector2",
+   "opacity": "Float",
+   "angleOffset": "Float",
+   "ease": "Enum:Ease",
+   "maxVfxOnly": "Bool",
+   "eventTag": "String"
+  },
+  "MultiPlanet": {
+   "floor": "Int",
+   "planets": "Enum:PlanetCount"
+  },
+  "Multitap": {
+   "taps": "Int"
+  },
+  "Pause": {
+   "floor": "Int",
+   "duration": "Float",
+   "countdownTicks": "Int",
+   "angleCorrectionDir": "Enum:AngleCorrectionDirection",
+   "ConvertSetSpeed": "Export"
+  },
+  "PlaySound": {
+   "floor": "Int",
+   "hitsound": "String",
+   "offset": "Int",
+   "playDuration": "Int",
+   "pitch": "Int",
+   "hitsoundVolume": "Int",
+   "angleOffset": "Float",
+   "eventTag": "String"
+  },
+  "PositionTrack": {
+   "floor": "Int",
+   "positionOffset": "Vector2",
+   "relativeTo": "Enum:TileRelativeTo",
+   "rotation": "Float",
+   "scale": "Float",
+   "opacity": "Float",
+   "justThisTile": "Bool",
+   "editorOnly": "Bool",
+   "stickToFloors": "Bool"
+  },
+  "RecolorTrack": {
+   "floor": "Int",
+   "startTile": "Enum:TileRelativeTo",
+   "endTile": "Enum:TileRelativeTo",
+   "gapLength": "Int",
+   "duration": "Float",
+   "trackColorType": "Enum:TrackColorType",
+   "trackColor": "Color",
+   "secondaryTrackColor": "Color",
+   "trackColorAnimDuration": "Float",
+   "trackColorPulse": "Enum:TrackColorPulse",
+   "trackPulseLength": "Int",
+   "trackStyle": "Enum:TrackStyle",
+   "trackTexture": "File",
+   "trackTextureScale": "Float",
+   "trackGlowIntensity": "Float",
+   "angleOffset": "Float",
+   "ease": "Enum:Ease",
+   "eventTag": "String"
+  },
+  "RepeatEvents": {
+   "floor": "Int",
+   "repeatType": "Enum:RepeatType",
+   "repetitions": "Int",
+   "floorCount": "Int",
+   "interval": "Float",
+   "gapLength": "Int",
+   "executeOnCurrentFloor": "Bool",
+   "tag": "String"
+  },
+  "ScaleMargin": {
+   "floor": "Int",
+   "scale": "Float"
+  },
+  "ScalePlanets": {
+   "floor": "Int",
+   "duration": "Float",
+   "targetPlanet": "Enum:TargetPlanet",
+   "scale": "Float",
+   "angleOffset": "Float",
+   "ease": "Enum:Ease",
+   "eventTag": "String"
+  },
+  "ScaleRadius": {
+   "floor": "Int",
+   "scale": "Float"
+  },
+  "ScreenScroll": {
+   "floor": "Int",
+   "scroll": "Vector2",
+   "angleOffset": "Float",
+   "eventTag": "String"
+  },
+  "ScreenTile": {
+   "floor": "Int",
+   "duration": "Float",
+   "tile": "Vector2",
+   "angleOffset": "Float",
+   "ease": "Enum:Ease",
+   "eventTag": "String"
+  },
+  "SetConditionalEvents": {
+   "floor": "Int",
+   "perfectTag": "String",
+   "hitTag": "String",
+   "earlyPerfectTag": "String",
+   "latePerfectTag": "String",
+   "barelyTag": "String",
+   "veryEarlyTag": "String",
+   "veryLateTag": "String",
+   "missTag": "String",
+   "tooEarlyTag": "String",
+   "tooLateTag": "String",
+   "lossTag": "String",
+   "onCheckpointTag": "String"
+  },
+  "SetDefaultText": {
+   "floor": "Int",
+   "duration": "Float",
+   "angleOffset": "Float",
+   "ease": "Enum:Ease",
+   "defaultTextColor": "Color",
+   "defaultTextShadowColor": "Color",
+   "levelTitlePosition": "Vector2",
+   "levelTitleText": "String",
+   "congratsText": "String",
+   "perfectText": "String",
+   "eventTag": "String"
+  },
+  "SetFilter": {
+   "floor": "Int",
+   "filter": "Enum:Filter",
+   "enabled": "Bool",
+   "intensity": "Float",
+   "duration": "Float",
+   "ease": "Enum:Ease",
+   "disableOthers": "Bool",
+   "angleOffset": "Float",
+   "eventTag": "String"
+  },
+  "SetFilterAdvanced": {
+   "floor": "Int",
+   "warning": "Note",
+   "filter": "String",
+   "enabled": "Bool",
+   "disableOthers": "Bool",
+   "duration": "Float",
+   "ease": "Enum:Ease",
+   "targetType": "Enum:FilterTargetType",
+   "plane": "Enum:FilterPlane",
+   "targetTag": "String",
+   "filterProperties": "FilterProperties",
+   "angleOffset": "Float",
+   "eventTag": "String"
+  },
+  "SetFloorIcon": {
+   "icon": "Enum:CustomFloorIcon"
+  },
+  "SetFrameRate": {
+   "floor": "Int",
+   "enabled": "Bool",
+   "frameRate": "Float",
+   "angleOffset": "Float",
+   "eventTag": "String"
+  },
+  "SetHitsound": {
+   "floor": "Int",
+   "gameSound": "Enum:GameSound",
+   "hitsound": "Enum:HitSound",
+   "hitsoundVolume": "Int"
+  },
+  "SetHoldSound": {
+   "floor": "Int",
+   "holdStartSound": "Enum:HoldStartSound",
+   "holdLoopSound": "Enum:HoldLoopSound",
+   "holdEndSound": "Enum:HoldEndSound",
+   "holdMidSound": "Enum:HoldMidSound",
+   "holdMidSoundType": "Enum:HoldMidSoundType",
+   "holdMidSoundDelay": "Float",
+   "holdMidSoundTimingRelativeTo": "Enum:HoldMidSoundTimingRelativeTo",
+   "holdSoundVolume": "Int"
+  },
+  "SetInputEvent": {
+   "floor": "Int",
+   "target": "Enum:InputEventTarget",
+   "state": "Enum:InputEventState",
+   "ignoreInput": "Bool",
+   "targetEventTag": "String",
+   "angleOffset": "Float",
+   "eventTag": "String"
+  },
+  "SetObject": {
+   "floor": "Int",
+   "duration": "Float",
+   "tag": "String",
+   "planetColor": "Color",
+   "planetTailColor": "Color",
+   "trackAngle": "Float",
+   "trackColorType": "Enum:FloorDecorationColorType",
+   "trackColor": "Color",
+   "secondaryTrackColor": "Color",
+   "trackColorAnimDuration": "Float",
+   "trackOpacity": "Float",
+   "trackStyle": "Enum:TrackStyle",
+   "trackIcon": "Enum:CustomFloorIcon",
+   "trackIconAngle": "Float",
+   "trackIconFlipped": "Bool",
+   "trackRedSwirl": "Bool",
+   "trackGraySetSpeedIcon": "Bool",
+   "trackGlowEnabled": "Bool",
+   "trackGlowColor": "Color",
+   "trackIconOutlines": "Bool",
+   "angleOffset": "Float",
+   "ease": "Enum:Ease",
+   "eventTag": "String"
+  },
+  "SetParticle": {
+   "floor": "Int",
+   "duration": "Float",
+   "tag": "String",
+   "targetMode": "Enum:ParticlePlayMode",
+   "eventTag": "String",
+   "color": "MinMaxGradient",
+   "velocityLimitOverLifetime": "FloatPair",
+   "colorOverLifetime": "MinMaxGradient",
+   "sizeOverLifetime": "FloatPair",
+   "maxParticles": "Int",
+   "particleLifetime": "FloatPair",
+   "particleSize": "FloatPair",
+   "velocity": "Vector2Range",
+   "rotationOverTime": "FloatPair",
+   "shapeType": "Enum:ParticleShape",
+   "shapeRadius": "Float",
+   "arc": "Float",
+   "arcMode": "Enum:ParticleSystemShapeMultiModeValue",
+   "emissionRate": "Int",
+   "simulationSpeed": "Float",
+   "angleOffset": "Float",
+   "lockRotation": "Bool",
+   "lockScale": "Bool",
+   "ease": "Enum:Ease"
+  },
+  "SetPlanetRotation": {
+   "floor": "Int",
+   "ease": "Enum:Ease",
+   "easeParts": "Int",
+   "easePartBehavior": "Enum:EasePartBehavior"
+  },
+  "SetSpeed": {
+   "floor": "Int",
+   "speedType": "Enum:SpeedType",
+   "beatsPerMinute": "Float",
+   "bpmMultiplier": "Float",
+   "angleOffset": "Float",
+   "ConvertPause": "Export"
+  },
+  "SetText": {
+   "floor": "Int",
+   "decText": "String",
+   "tag": "String",
+   "angleOffset": "Float",
+   "eventTag": "String"
+  },
+  "ShakeScreen": {
+   "floor": "Int",
+   "duration": "Float",
+   "strength": "Float",
+   "intensity": "Float",
+   "ease": "Enum:Ease",
+   "fadeOut": "Bool",
+   "angleOffset": "Float",
+   "eventTag": "String"
+  },
+  "TileDimensions": {
+   "width": "Float",
+   "length": "Float"
+  },
+  "Twirl": {
+   "floor": "Int"
+  }
+ }
+}

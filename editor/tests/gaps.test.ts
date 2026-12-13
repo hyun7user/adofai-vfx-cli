@@ -6,6 +6,7 @@
 // G14 Camera / CameraAspect decorations: MoveDecorations positionOffset moves 1.5x (state_at position)
 // G15 lag: images in side folders (captures/, _vfxedit_backup/) are not "unused level images"
 // G16 a SetFilter name the level DB never saw but the game has (NightVision …) is a WARN; an unknown name stays an ERROR
+// G17 the same for the game event list (core/gameevents.ts): game-only events / fields / enum values are a WARN, the rest an ERROR
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -83,6 +84,51 @@ try {
       'G16: NightVision · SuperDot · Handheld · Tunnel · Weird3D · Petals are accepted with a "game filter" warning');
     const bad = try_('Bogus');
     ok(!bad.ok && (bad.validate?.newErrors ?? []).some((e: any) => /Bogus/.test(e.message)), 'G16: an unknown filter name is still refused');
+  }
+  { // G17 the game's own event list (core/gameevents.ts): events / fields / enum values no reference level used
+    const F = path.join(tmp, 'g17', 'level.adofai');
+    J('new', F, '--floors', '20', '--bpm', '120');
+    // events the writer cannot make (no defaults for them) go into the test level as plain JSON
+    const put = (acts: any[]) => {
+      const t = fs.readFileSync(F, 'utf8'), bom = t.charCodeAt(0) === 0xfeff, d = JSON.parse(bom ? t.slice(1) : t);
+      d.actions = acts; fs.writeFileSync(F, (bom ? '﻿' : '') + JSON.stringify(d, null, 1));
+    };
+    const items = () => J('validate', F).items as any[];
+    const game = /not seen in real levels.*but the game knows it \(game [\d.]+ event list\): check it in the game/;
+    put([{ floor: 2, eventType: 'Checkpoint', tileOffset: 0 }, { floor: 3, eventType: 'KillPlayer', playAnimation: true, failMessage: '' }]);
+    let it = items();
+    ok(!it.some((x) => x.severity === 'ERROR') && it.filter((x) => x.severity === 'WARN' && game.test(x.message)).length === 2,
+      'G17: Checkpoint · KillPlayer (game events no level used) are a WARN "the game knows it", not an ERROR');
+    put([{ floor: 2, eventType: 'NoSuchEvent' }, { floor: 3, eventType: 'Checkpoint', tileOffset: 'x', bogus: 1 }]);
+    it = items();
+    ok(it.some((x) => x.severity === 'ERROR' && /unknown eventType 'NoSuchEvent'/.test(x.message)), 'G17: an event the game does not know is still an ERROR');
+    ok(it.some((x) => x.severity === 'ERROR' && /bogus is not a field of Checkpoint in the game/.test(x.message))
+      && it.some((x) => x.severity === 'ERROR' && /tileOffset has type str; the game's Checkpoint.tileOffset is Int/.test(x.message)),
+      'G17: a game event is checked against the game list (unknown field, wrong type → ERROR)');
+    put([]);
+    const hs = J('add', F, '--beat', '2', 'SetHitsound', JSON.stringify({ hitsound: 'Hammer' }));
+    ok(hs.saved && hs.validate.errors === 0 && (hs.validate.newWarnings ?? []).some((w: any) => /hitsound='Hammer'/.test(w.message) && game.test(w.message)),
+      'G17: hitsound Hammer (an enum value only the game list has) is added with a WARN');
+    const hb = J('add', F, '--beat', '3', 'SetHitsound', JSON.stringify({ hitsound: 'NotASound' }));
+    ok(!hb.saved && (hb.validate?.newErrors ?? []).some((e: any) => /NotASound/.test(e.message)), 'G17: an enum value the game does not know is still refused');
+    // a field only the game list has, on a full RecolorTrack (vfx add needs --force for such a field: it is not in the
+    // reference key sets the writer fills from)
+    put([{ floor: 4, eventType: 'RecolorTrack', startTile: [0, 'ThisTile'], endTile: [0, 'ThisTile'], gapLength: 0, duration: 0, trackColorType: 'Single',
+      trackColor: 'ffffff', secondaryTrackColor: 'ffffff', trackColorAnimDuration: 2, trackColorPulse: 'None', trackPulseLength: 10, trackStyle: 'Standard',
+      trackGlowIntensity: 100, angleOffset: 0, ease: 'Linear', eventTag: '', trackTextureScale: 2 }]);
+    it = items();
+    ok(!it.some((x) => x.severity === 'ERROR') && it.some((x) => x.severity === 'WARN' && /field 'trackTextureScale'/.test(x.message) && game.test(x.message)),
+      'G17: a field only the game list has (RecolorTrack trackTextureScale) is a WARN, the rest of the key set checks as before');
+    put([{ ...JSON.parse(JSON.stringify({ floor: 4, eventType: 'RecolorTrack', startTile: [0, 'ThisTile'], endTile: [0, 'ThisTile'], gapLength: 0, duration: 0, trackColorType: 'Single',
+      trackColor: 'ffffff', secondaryTrackColor: 'ffffff', trackColorAnimDuration: 2, trackColorPulse: 'None', trackPulseLength: 10, trackStyle: 'Standard',
+      trackGlowIntensity: 100, angleOffset: 0, ease: 'Linear', eventTag: '' })), trackTextureScale: 'big' }]);
+    ok(items().some((x) => x.severity === 'ERROR' && /trackTextureScale has type str; the game's RecolorTrack.trackTextureScale is Float/.test(x.message)),
+      'G17: a game-only field with the wrong type is an ERROR');
+    const tf = run('add', F, '--beat', '4', 'RecolorTrack', JSON.stringify({ trackTextureScale: 2 }), '--dry-run');
+    ok(tf.status !== 0 && /trackTextureScale/.test(tf.stdout + tf.stderr), 'G17: vfx add asks for --force before writing a game-only field');
+    put([]);
+    const cp = run('add', F, '--beat', '5', 'Checkpoint', '{}', '--force');
+    ok(cp.status !== 0 && /Checkpoint/.test(cp.stdout + cp.stderr), 'G17: vfx add refuses a game-only event (no field defaults for it), even with --force');
   }
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

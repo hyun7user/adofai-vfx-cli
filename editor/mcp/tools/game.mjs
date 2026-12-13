@@ -10,67 +10,67 @@ import {
 import { gameRender } from './game-render.mjs';
 
 const TIME_PROPS = {
-  editor: { type: 'number', description: '편집기 초 = vfx_show 시간 열 (타일 1 = 레벨 offset초, 대개 0)' },
-  game: { type: 'number', description: '게임 곡 시각(초) = 타일 entryTime = PACL2 타임라인 시각' },
-  tile: { type: 'number', description: '타일 번호 (그 타일을 치는 순간 직후)' },
-  beat: { type: 'number', description: 'vfx 박 (박 0 = 타일 1)' },
+  editor: { type: 'number', description: '편집기 초 (vfx_show 시간 열)' },
+  game: { type: 'number', description: '게임 곡 시각 초 (PACL2 타임라인)' },
+  tile: { type: 'number', description: '타일 번호' },
+  beat: { type: 'number', description: '박 (0 = 타일 1)' },
 };
 const LIST = (d) => ({ type: 'array', items: { type: 'number' }, description: d });
 const LIST_PROPS = {
   editor: LIST('편집기 초 목록'), game: LIST('게임 초 목록'), tile: LIST('타일 번호 목록'), beats: LIST('vfx 박 목록'),
-  from: { type: 'number', description: '고르게 나눌 구간 시작 (unit 단위)' }, to: { type: 'number', description: '구간 끝' },
+  from: { type: 'number', description: '구간 시작 (unit 단위)' }, to: { type: 'number', description: '구간 끝' },
   count: { type: 'number', description: '장 수 2~32 (기본 8)' }, unit: { type: 'string', enum: ['editor', 'game', 'tile', 'beat'], description: 'from·to 단위 (기본 editor)' },
 };
-const WIDTH = (d) => ({ type: ['number', 'string'], description: `가로 픽셀(예: 640, 960, 1600) 또는 "full"(게임 창 원본 크기). 기본 ${d}` });
+const WIDTH = (d) => ({ type: ['number', 'string'], description: `가로 픽셀 또는 "full" (기본 ${d})` });
 
 const GAME_TOOLS = {
   game_status: {
-    description: '진짜 게임(편집기 + PACL2 타임라인) 연결 상태를 사람이 읽을 요약으로: 열린 레벨, 지금 타임라인 시각(게임·편집기·박·타일), 사용자가 직접 옮긴 시각, PACL2 상태, 저장 안 한 변경, 시간 축 검사(게임 시계와 편집기 시계가 타일마다 맞는지), 파일 가상화 경고. level을 주면 그 파일이 게임에 열린 파일인지도 본다. detail=true면 원자료(JSON)도.',
-    props: { level: { type: 'string', description: '(선택) 확인할 레벨 경로' }, detail: { type: 'boolean' } }, required: [],
+    description: '게임(편집기 + PACL2 타임라인) 연결 상태: 열린 레벨, 지금·사용자 시각, 저장 안 한 변경, 편집기에서 선택한 타일, 시간 축 검사. 작업 시작 때 먼저 부른다.',
+    props: { level: { type: 'string', description: '(선택) 이 파일이 열려 있는지' }, detail: { type: 'boolean', description: '원자료 JSON도' } }, required: [],
   },
   game_open: {
-    description: '게임 편집기에 레벨을 연다(편집기 밖이면 편집기 화면으로 들어감, 큰 레벨은 10~20초). 연 뒤 PACL2 타임라인과 카메라 줌 고정을 켜고 첫 분석이 끝날 때까지 기다린다. 게임에 저장 안 한 변경이 있으면 거절(force로 무시하면 그 변경은 사라짐).',
-    props: { level: LEVEL, force: { type: 'boolean' } }, required: ['level'],
+    description: '게임 편집기에 레벨을 연다(큰 레벨 10~20초). 저장 안 한 변경이 있으면 거절; force(그 변경이 사라짐)는 사용자 확인 후에만.',
+    props: { level: LEVEL, force: { type: 'boolean', description: '저장 안 한 변경을 버림 (사용자 확인 후에만)' } }, required: ['level'],
   },
   game_reload: {
-    description: 'vfx_* 로 고친 뒤 부른다. 게임 편집기가 열린 레벨 파일을 다시 읽고(약 1초), PACL2가 새 내용을 분석할 때까지 기다린 뒤 타임라인을 원래 시각으로 되돌린다. 게임에 저장 안 한 변경이 있으면 거절한다(force=true면 그 변경은 사라짐).',
-    props: { level: { type: 'string', description: '(선택) 고친 레벨 경로. 게임에 열린 레벨과 다르면 거절하고 game_open을 안내' }, force: { type: 'boolean' }, keep: { type: 'boolean', description: '원래 시각으로 돌아가기 (기본 true)' } }, required: [],
+    description: 'vfx_*로 고친 뒤 부른다: 열린 레벨을 다시 읽고 원래 시각으로. 게임 편집기에 저장 안 한 변경이 있으면 거절; force(그 변경이 사라짐)는 사용자 확인 후에만.',
+    props: { level: { type: 'string', description: '(선택) 고친 레벨 (열린 것과 다르면 거절)' }, force: { type: 'boolean', description: '저장 안 한 변경을 버림 (사용자 확인 후에만)' }, keep: { type: 'boolean', description: '원래 시각으로 (기본 true)' } }, required: [],
   },
   game_seek: {
-    description: 'PACL2 타임라인(사용자가 보는 게임 화면)을 그 시각으로 옮기고, 그 시각이 실제로 다 그려질 때까지 기다린다. editor, game, tile, beat 중 하나, 또는 at="user"(사용자가 마지막으로 직접 옮긴 시각).',
-    props: { ...TIME_PROPS, at: { type: 'string', enum: ['user'], description: 'user = 사용자가 마지막으로 직접 옮긴 시각' } }, required: [],
+    description: '게임 화면(PACL2 타임라인)을 그 시각으로 옮기고 다 그려질 때까지 기다린다. editor·game·tile·beat 중 하나, 또는 at="user".',
+    props: { ...TIME_PROPS, at: { type: 'string', enum: ['user'], description: 'user = 사용자가 마지막으로 옮긴 시각' } }, required: [],
   },
   game_capture: {
-    description: '화면 확인의 기본 도구. 진짜 게임 화면(PACL2 타임라인 미리보기: 필터·Bloom·Flash·장식·카메라 포함, 편집기 UI는 숨김)을 PNG로 돌려준다. 시각(editor/game/tile/beat)을 주면 그 시각으로 옮겨 다 그려진 것을 확인한 뒤 찍고, 원래 시각으로 되돌린다(restore=false면 그대로 둠). 시각이 없으면 지금 화면, at="user"면 사용자가 마지막으로 직접 옮긴 시각. 행성은 PACL2가 그리지 않으므로 행성 관련(ScalePlanets, ScaleRadius, 행성 색)은 game_playstrip으로 본다.',
-    props: { ...TIME_PROPS, at: { type: 'string', enum: ['user', 'current'], description: 'user = 사용자가 마지막으로 옮긴 시각, current = 지금 화면(기본)' }, width: WIDTH(960), ui: { type: 'boolean', description: '편집기 UI까지 찍기' }, restore: { type: 'boolean', description: '찍은 뒤 원래 시각으로 (기본 true)' } }, required: [],
+    description: '화면 확인의 기본: 진짜 게임 화면 PNG(필터·Bloom·장식·카메라). 시각을 주면 옮겨 찍고 되돌린다; at="user"면 사용자가 보는 시각("여기"). 찍기 전에 vfx_state_at으로 상태를 먼저 본다. 행성은 안 그려진다(game_playstrip).',
+    props: { ...TIME_PROPS, at: { type: 'string', enum: ['user', 'current'], description: 'user | current(기본)' }, width: WIDTH(960), ui: { type: 'boolean', description: '편집기 UI까지' }, restore: { type: 'boolean', description: '찍은 뒤 원래 시각으로 (기본 true)' } }, required: [],
   },
   game_strip: {
-    description: '여러 시각을 차례로 찍어(PACL2 타임라인, 장당 약 0.1~0.2초) 시각 라벨(E 편집기 초, B 박, T 타일)이 붙은 컷 시트 한 장으로 돌려준다. editor/game/tile/beats 목록 중 하나, 또는 from·to·count(unit 기본 editor)로 고르게 나눈다. 최대 32장. sheet=false면 장마다 따로. 끝나면 원래 시각으로 되돌린다.',
-    props: { ...LIST_PROPS, width: WIDTH(480), cols: { type: 'number', description: '시트 열 수 (기본 4)' }, sheet: { type: 'boolean', description: '한 장으로 묶기 (기본 true)' } }, required: [],
+    description: '여러 시각을 찍어 라벨 붙은 컷 시트 한 장으로(최대 32장, 장당 0.1~0.2초). 시각 목록 하나 또는 from·to·count. 끝나면 원래 시각으로.',
+    props: { ...LIST_PROPS, width: WIDTH(480), cols: { type: 'number', description: '열 수 (기본 4)' }, sheet: { type: 'boolean', description: '한 장으로 (기본 true)' } }, required: [],
   },
   game_playstrip: {
-    description: '보조 도구. 타일 0부터 실제로 재생(자동 연주)하면서 주어진 시각들을 찍는다. 곡 시간만큼 실시간으로 기다린다(160초짜리 곡이면 마지막 시각까지). PACL2가 그리지 않는 행성(ScalePlanets, ScaleRadius, 행성 색) 확인용. PACL2가 켜져 있으면 트랙 등장 연출(AnimateTrack)이 실제와 다를 수 있다.',
+    description: '보조: 타일 0부터 실제 재생하며 찍는다(곡 길이만큼 실시간). 행성(ScalePlanets·ScaleRadius·행성 색) 확인용.',
     props: { ...LIST_PROPS, width: WIDTH(480), cols: { type: 'number' }, sheet: { type: 'boolean' } }, required: [],
   },
   game_render: {
-    description: '구간을 영상으로 만든다(곡 소리 포함). PACL2 타임라인을 한 프레임씩 옮겨 다 그려진 것을 확인하고 찍어 ffmpeg(Shotcut 것)로 넘긴다. 모드(mode): "lossless" 무손실(보관용: FFV1 RGB + FLAC .mkv, 찍은 화면과 바이트까지 같음, 1080p60에서 분당 6~8 GB) · "hq" 고화질(기본: H.264 CRF 18 preset slow + AAC .mp4; Grain 같은 노이즈 필터가 있으면 매우 커짐) · "share" 공유용(작은 파일: 기본 H.264(x264 CRF 23, 8비트, 폰·메신저 어디서나 재생) + AAC .mp4, codec="av1"이면 더 작지만 많은 폰이 저장·재생 못 함, hevc도) · "target" 목표 용량(target_mb에 맞춰 무손실로 찍은 뒤 HEVC 2패스; 디스코드·업로드용). 렌더 전에 구간 몇 군데를 실제로 시험 인코딩해 예상 용량·예상 시간·남은 디스크를 보여 주고, 예상 용량이 남은 디스크의 80%를 넘으면 force=true 없이는 거절한다. estimate=true면 추정만 한다. 결과: 파일 경로, 모드, 최종 용량(예상 대비), 길이, 프레임 수, 걸린 시간, 썸네일 시트. 렌더 중에는 다른 게임 도구가 거절되고 cancel=true로 멈출 수 있다. 한계: 행성 없음·트랙 사라짐 연출 근사·파티클 등 시간 효과 어색할 수 있음.',
+    description: '구간을 영상으로(곡 소리 포함, 행성 없음). 기본 hq(mp4); 보여 줄 것은 share, 크기 제한은 target, lossless는 사용자가 원할 때만. estimate=true로 용량을 먼저 본다. 렌더 중엔 다른 게임 도구가 거절되고 cancel=true로 멈춘다. 옵션: vfx_help topic="game".',
     props: {
-      from: { type: 'number', description: '구간 시작 (unit 기준)' }, to: { type: 'number', description: '구간 끝 (unit 기준)' },
-      unit: { type: 'string', enum: ['editor', 'game', 'beat', 'tile'], description: 'from·to의 단위 (기본 editor = vfx_show 시간 열)' },
-      mode: { type: 'string', enum: ['lossless', 'hq', 'share', 'target'], description: 'lossless 무손실(보관용) · hq 고화질(기본) · share 공유용 · target 목표 용량' },
-      target_mb: { type: 'number', description: 'target 전용: 최종 파일 크기 상한(MB = 1,000,000바이트). 예: 디스코드 10·25·50·500, 유튜브 업로드는 넉넉히' },
-      codec: { type: 'string', enum: ['av1', 'h264', 'hevc'], description: 'share·target 전용. share: h264(기본, 어디서나 재생), av1(가장 작음; 많은 폰이 저장·재생 못 함), hevc(중간). target: hevc(기본) 또는 h264(AV1 2패스는 노이즈 화면에서 목표를 넘겨 받지 않음)' },
-      denoise: { type: 'string', enum: ['none', 'light', 'strong'], description: '압축 모드 전용 노이즈 제거(hqdn3d, 기본 none). 화면을 바꾼다: Grain을 지우며 light는 잔결이 약간, strong은 장식·글자 결까지 뭉개짐(Flower에서 VMAF 93→79). 용량 절감은 hq에서만 큼(STAR SYSTEM 105→86 Mbps), share는 몇 %' },
-      estimate: { type: 'boolean', description: 'true면 예상 용량·시간·남은 디스크만 돌려주고 렌더하지 않음' },
-      force: { type: 'boolean', description: '예상 용량이 남은 디스크의 80%를 넘어도 렌더함' },
-      fps: { type: 'number', description: '30 또는 60 (기본 60)' },
-      width: { description: '가로 픽셀: 1280, 1920(기본), 3840 또는 "full"(게임 창 크기). 창보다 크면 게임이 크게 그린 뒤 줄인다', anyOf: [{ type: 'number' }, { type: 'string' }] },
-      audio: { type: 'boolean', description: '곡 소리 넣기 (기본 true)' },
-      out: { type: 'string', description: '파일 경로 (lossless는 .mkv, 나머지는 .mp4; 기본 <저장소>/work/render/<레벨>_<구간>_<모드>)' },
-      crf: { type: 'number', description: 'hq·share 전용 화질 값(낮을수록 좋고 큼). 기본 hq 18, share av1 32·h264 23·hevc 24' },
-      preset: { type: 'string', description: 'hq·share 전용 인코더 속도(x264·x265: slow 등, AV1: 0~13). 기본 hq slow, av1 6, h264 slow, hevc medium' },
-      thumbs: { type: 'number', description: '썸네일 수 (기본 8, 0이면 없음)' },
-      cancel: { type: 'boolean', description: 'true면 진행 중인 렌더를 멈춘다' },
+      from: { type: 'number', description: '구간 시작 (unit 기준)' }, to: { type: 'number', description: '구간 끝' },
+      unit: { type: 'string', enum: ['editor', 'game', 'beat', 'tile'], description: 'from·to 단위 (기본 editor)' },
+      mode: { type: 'string', enum: ['lossless', 'hq', 'share', 'target'], description: 'hq(기본) | share | target | lossless' },
+      target_mb: { type: 'number', description: 'target: 최종 크기 상한 MB' },
+      codec: { type: 'string', enum: ['av1', 'h264', 'hevc'], description: 'share: h264(기본)·hevc·av1(폰 재생 안 될 수 있음) / target: hevc(기본)·h264' },
+      denoise: { type: 'string', enum: ['none', 'light', 'strong'], description: '노이즈 제거 (화면이 바뀜, 기본 none)' },
+      estimate: { type: 'boolean', description: '예상 용량·시간만 (렌더 안 함)' },
+      force: { type: 'boolean', description: '예상 용량이 남은 디스크 80%를 넘어도' },
+      fps: { type: 'number', description: '30 | 60 (기본 60)' },
+      width: { description: '1280 | 1920(기본) | 3840 | "full"', anyOf: [{ type: 'number' }, { type: 'string' }] },
+      audio: { type: 'boolean', description: '곡 소리 (기본 true)' },
+      out: { type: 'string', description: '파일 경로 (기본 work/render/…)' },
+      crf: { type: 'number', description: 'hq·share 화질 값 (낮을수록 좋고 큼)' },
+      preset: { type: 'string', description: 'hq·share 인코더 속도' },
+      thumbs: { type: 'number', description: '썸네일 수 (기본 8)' },
+      cancel: { type: 'boolean', description: '진행 중인 렌더를 멈춤' },
     }, required: [],
   },
 };
@@ -84,6 +84,7 @@ async function statusText(a) {
   } else {
     L.push(`레벨: ${st.levelPath}`);
     L.push(`  타일 ${st.tiles} · 저장 안 한 변경 ${st.unsaved ? '있음 (game_reload가 거절함)' : '없음'}${st.playMode ? ' · 지금 재생 중' : ''}${st.loading ? ' · 불러오는 중' : ''}${st.noticePopup ? ' · 게임 화면에 편집기 알림 창이 떠 있음(사람의 클릭을 막음, game_reload가 닫음)' : ''}`);
+    L.push(`  선택한 타일: ${selText(st.selection)}`);
     let m = null; try { m = await timeModel(st); } catch (e) { L.push(`  시간 축: 읽지 못함 — ${e.message}`); }
     const p = st.pacl2 || {};
     if (p.ok) {
@@ -105,6 +106,16 @@ async function statusText(a) {
   const fc = await fileCheck(st); if (fc) L.push(fc);
   if (a.detail) L.push('\n' + JSON.stringify(st, null, 1));
   return { content: [{ type: 'text', text: L.join('\n') }] };
+}
+
+/** the editor's tile selection (VfxBridge 0.2.0+): none / one / a range / a list */
+function selText(sel) {
+  if (!sel) return '알 수 없음 (VfxBridge 0.2.0 이상에서 나옴)';
+  if (!sel.count) return '없음';
+  if (sel.count === 1) return `타일 ${sel.first}`;
+  if (sel.contiguous) return `타일 ${sel.first}~${sel.last} (${sel.count}개)`;
+  const t = sel.tiles || [];
+  return `${sel.count}개: ${t.slice(0, 12).join(', ')}${sel.count > 12 ? ' …' : ''} (${sel.first}~${sel.last} 사이)`;
 }
 
 /** pictures from the mod -> one labelled sheet (default) or one image per time with a text label */

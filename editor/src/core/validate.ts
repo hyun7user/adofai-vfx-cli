@@ -7,6 +7,11 @@
 //   * image / song existence is checked against the file list the caller passes
 //   * hitsound values that are sound file names (custom sounds) are accepted
 //   * a SetFilter filter name the reference never saw but the game has (core/gamefilters.ts) is a WARN, not an ERROR
+//   * the same for the game's own event list (core/gameevents.ts, game 3.4.0): an eventType, a field or an enum value
+//     the reference levels never used but the game defines is a WARN "check it in the game"; the game's field names,
+//     value types and enum values are then checked (a mismatch is an ERROR). What the game does not know stays an ERROR.
+//     Fields the reference saw but the game list lacks (AddDecoration failHitbox, CustomBackground unscaledSize) are
+//     accepted as before. PACL2 events keep their own rules.
 //   * an event tag that matches no decoration is a WARN, not an ERROR: the game loads the level and the
 //     event simply does nothing (real levels keep such leftovers, e.g. 242 in one large level). Tools
 //     that edit (the vfx CLI) still refuse to *add* one, since a new one is almost always a typo.
@@ -22,6 +27,8 @@ import { modsFor, modUsage, requiredMods } from './mods.ts';
 import type { ModUsage } from './mods.ts';
 import { isPacl2, checkPacl2, pacl2Refs, PACL2 } from './pacl2.ts';
 import { GAME_FILTERS } from './gamefilters.ts';
+import { gameKnowsEvent, gameField, COMMON_KEYS, GAME_EVENTS_VERSION } from './gameevents.ts';
+import type { GameField } from './gameevents.ts';
 
 export type Severity = 'ERROR' | 'WARN' | 'INFO';
 export type Finding = { severity: Severity; where: string; message: string };
@@ -60,6 +67,31 @@ class Rep {
   count(s: Severity) { return this.items.filter((x) => x.severity === s).length; }
 }
 
+const refKnownCache = new Map<string, Set<string>>();
+/** every key refdict saw for this event (key sets and field list) */
+function knownRef(et: string, E: EventDef) {
+  let s = refKnownCache.get(et);
+  if (!s) { s = new Set([...E.keysets.flatMap((k) => k.keys), ...Object.keys(E.fields)]); refKnownCache.set(et, s); }
+  return s;
+}
+const GAME_KNOWS =`the game knows it (game ${GAME_EVENTS_VERSION} event list): check it in the game`;
+/** a value against the game's own definition of its field (core/gameevents.ts): wrong JSON type or unknown enum value */
+function checkGameValue(et: string, k: string, v: any, g: GameField, wh: string, rep: Rep) {
+  const t = tname(v);
+  if (t !== 'null' && g.json && !g.json.includes(t)) rep.add('ERROR', wh, `${k} has type ${t}; the game's ${et}.${k} is ${g.type}`);
+  else if (t === 'str' && g.values && !g.values.includes(v) && !(k === 'hitsound' && /\.(ogg|wav|mp3|aiff?)$/i.test(v)))
+    rep.add('ERROR', wh, `${k}=${pyRepr(v)} is not a value the game knows for ${et}.${k}`);
+}
+/** an event refdict never saw but the game defines: every field must be one of the game's, with a matching value */
+function checkGameEvent(a: any, et: string, wh: string, rep: Rep) {
+  for (const [k, v] of Object.entries(a)) {
+    if (COMMON_KEYS.has(k)) continue;
+    const g = gameField(et, k);
+    if (!g) rep.add('ERROR', wh, `${k} is not a field of ${et} in the game (game ${GAME_EVENTS_VERSION})`);
+    else checkGameValue(et, k, v, g, wh, rep);
+  }
+}
+
 function checkItem(a: any, wh: string, rep: Rep, prefix: string | null, req: string[] = []) {
   const et = a.eventType;
   // PACL2's events are checked against the PACL2 dictionary even where refdict saw the name (old KeyLimiter-mod levels)
@@ -69,12 +101,23 @@ function checkItem(a: any, wh: string, rep: Rep, prefix: string | null, req: str
     const checked = typeof et === 'string' && isPacl2(et) ? `fields checked against PACL2 ${PACL2.version}` : 'fields not checked';
     if (mods.length && mods.some((m) => req.includes(m))) rep.add('INFO', wh, `${mods[0]} mod event ${pyRepr(et)} (needs mod ${mods.join(' or ')}; ${checked})`);
     else if (mods.length) rep.add('WARN', wh, `${pyRepr(et)} is a ${mods.join(' or ')} mod event but settings.requiredMods ${pyRepr(req)} does not list it (players without the mod cannot play the level)`);
+    else if (gameKnowsEvent(et)) {
+      // a vanilla event no reference level used (Checkpoint, KillPlayer, SetInputEvent …): checked against the game's own list
+      rep.add('WARN', wh, `eventType ${pyRepr(et)} not seen in real levels, but ${GAME_KNOWS}`);
+      checkGameEvent(a, et, wh, rep);
+      return;
+    }
     else if (req.length) rep.add('WARN', wh, `unknown eventType ${pyRepr(et ?? null)}; the level requires mods ${pyRepr(req)}, so it is probably a mod event (fields not checked)`);
     else rep.add('ERROR', wh, `unknown eventType ${pyRepr(et ?? null)} (never seen in the reference levels)`);
     if (typeof et === 'string' && isPacl2(et)) for (const f of checkPacl2(a)) rep.add(f.severity, wh, f.message);
     return;
   }
-  const keys = pySorted(Object.keys(a));
+  // fields no reference level used for this event but the game defines (MoveDecorations cropPivotOffset, SetObject
+  // trackGlowColor …): a WARN, and the key-set check below looks at the other keys
+  const refKnown = knownRef(et, E);
+  const gx = pySorted(Object.keys(a).filter((k) => !refKnown.has(k) && !COMMON_KEYS.has(k) && gameField(et, k)));
+  if (gx.length) rep.add('WARN', wh, `${gx.length > 1 ? `fields ${pyRepr(gx)}` : `field ${pyRepr(gx[0])}`} not seen in real levels for ${et}, but ${GAME_KNOWS}`);
+  const keys = pySorted(Object.keys(a).filter((k) => !gx.includes(k)));
   const v19 = E.keysets.filter((k) => k.v19);
   const hit = E.keysets.find((k) => sameSet(pySorted(k.keys), keys));
   if (hit && hit.v19) { /* ok */ } else if (hit) {
@@ -103,7 +146,7 @@ function checkItem(a: any, wh: string, rep: Rep, prefix: string | null, req: str
   }
   for (const [k, v] of Object.entries(a)) {
     const f = E.fields[k];
-    if (!f) continue;
+    if (!f) { const g = gx.includes(k) ? gameField(et, k) : null; if (g) checkGameValue(et, k, v, g, wh, rep); continue; }
     const t = tname(v);
     const types = f.v19types.length ? f.v19types : f.types;
     if (!types.includes(t)) {
@@ -124,6 +167,9 @@ function checkItem(a: any, wh: string, rep: Rep, prefix: string | null, req: str
       else if (t === 'str' && !vals(f).has(v as string) && et === 'SetFilter' && k === 'filter' && GAME_FILTERS.includes(v as string)) {
         // a game filter the level DB never saw (NightVision, SuperDot, Handheld, Tunnel, Weird3D, Petals …): real, just rare
         rep.add('WARN', wh, `${k}=${pyRepr(v)} not seen in real levels for ${et}, but it is a game filter: check it in the game`);
+      } else if (t === 'str' && !vals(f).has(v as string) && gameField(et, k)?.values?.includes(v as string)) {
+        // an enum value the game has for this field but no reference level used (new hitsounds, Checkpoint icons …)
+        rep.add('WARN', wh, `${k}=${pyRepr(v)} not seen in real levels for ${et}, but ${GAME_KNOWS}`);
       } else if (t === 'str' && !vals(f).has(v as string)) {
         const anywhere = Object.values(refdict.events).some((G) => vals(G.fields[k]).has(v as string));
         rep.add(anywhere ? 'WARN' : 'ERROR', wh, `${k}=${pyRepr(v)} not seen for ${et}${anywhere ? ' (seen on other event types)' : ''}`);

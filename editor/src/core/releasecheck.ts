@@ -15,6 +15,7 @@ import type { FloorTimes } from './timing.ts';
 import { modsFor, requiredMods } from './mods.ts';
 import { isPacl2 } from './pacl2.ts';
 import { refdict } from './validate.ts';
+import { gameKnowsEvent, gameField } from './gameevents.ts';
 import { unknownFields } from './edit.ts';
 import { isVisualFx } from './audio.ts';
 import { SAFETY } from './accents.ts';
@@ -43,8 +44,8 @@ export const mmss = (sec: number) => { const s = Math.max(0, sec); return `${Mat
 
 // ------------------------------------------------------------------ 1) 순정 플레이
 
-/** refdict(실제 레벨에서 모은 사전)에 없지만 순정 게임 이벤트인 것 (맵 DB 337개에서 확인: Checkpoint 7, SetInputEvent 4) */
-export const VANILLA_EXTRA = new Set(['Checkpoint', 'SetInputEvent', 'FreeRoamTwirl', 'FreeRoamWarning']);
+/** refdict(실제 레벨에서 모은 사전)에 없지만 순정 게임이 아는 이벤트인지 (게임 이벤트 목록 src/data/gameevents.json: Checkpoint·SetInputEvent·KillPlayer 등) */
+export const vanillaExtra = (et: string): boolean => !refdict.events[et] && gameKnowsEvent(et);
 export const DECO_TYPES = new Set(['AddDecoration', 'AddText', 'AddObject', 'AddParticle']);
 /** PACL2 CustomLevelEventType 번호 시작 (레벨 파일에는 보통 이름으로 저장되지만 숫자로 남은 경우도 잡는다) */
 export const PACL2_ID_MIN = 33333333;
@@ -74,8 +75,8 @@ export function vanillaCheck(doc: AdofaiDoc): VanillaResult {
     if (isPacl2(et)) { add('risk', 'pacl2Event', et, fl, `PACL2 커스텀 이벤트 ${et} (PACL2 모드가 있어야 동작)`); continue; }
     const mods = modsFor(et);
     if (mods.length) { add('risk', 'modEvent', et, fl, `${mods.join('/')} 모드 이벤트 ${et}`); continue; }
-    if (!refdict.events[et] && !VANILLA_EXTRA.has(et)) { add('risk', 'unknownEvent', et, fl, `모르는 이벤트 종류 ${et}: 모드 이벤트이거나 더 새 게임 버전의 이벤트일 수 있음`); continue; }
-    if (refdict.events[et]) for (const u of unknownFields(a)) add('warn', 'unknownField', `${et}.${u.key}`, fl, `${et} 에 순정 레벨에서 본 적 없는 필드 ${u.key}${u.guess ? ` (오타? ${u.guess})` : ''}: 게임은 보통 무시하지만 모드 전용 필드일 수 있음`);
+    if (!refdict.events[et] && !vanillaExtra(et)) { add('risk', 'unknownEvent', et, fl, `모르는 이벤트 종류 ${et}: 모드 이벤트이거나 더 새 게임 버전의 이벤트일 수 있음`); continue; }
+    if (refdict.events[et]) for (const u of unknownFields(a).filter((u) => !gameField(et, u.key))) add('warn', 'unknownField', `${et}.${u.key}`, fl, `${et} 에 순정 레벨에서 본 적 없는 필드 ${u.key}${u.guess ? ` (오타? ${u.guess})` : ''}: 게임은 보통 무시하지만 모드 전용 필드일 수 있음`);
   }
   for (const it of doc.decorations) {
     const a = it.obj, et = a?.eventType, fl = a?.floor | 0;

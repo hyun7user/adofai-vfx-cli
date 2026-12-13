@@ -14,7 +14,8 @@
 //   tools/compare.mjs      vfx_merge (vfx merge), game_compare_clips (game_render per level, stacked with ffmpeg + frame grid)
 //   tools/decogen.mjs      vfx_deco_gen: code-drawn decoration PNGs in <level folder>/deco/ (+ manifest), optional add via vfx batch
 //   lib/                   common helpers, vfx-runner + vfx-worker (one serial queue for every vfx call), bridge (game connection + time model), core
-//   instructions.mjs       the instructions text sent at initialize
+//   tools/help.mjs         vfx_help: the long guide (help/<topic>.md, read on every call; skill references by ref)
+//   instructions.mjs       the instructions text sent at initialize (short: order and absolute rules; vfx_help has the rest)
 // Each tool module exports `tools = { name: {description, props, required, call(args, ctx)} }` and optionally
 // `close()`. To add a tool group, write tools/<group>.mjs and add it to MODULES (the order is the tools/list order).
 import { log, EDITOR } from './lib/common.mjs';
@@ -26,8 +27,9 @@ import * as pipeline from './tools/pipeline.mjs';
 import * as sections from './tools/sections.mjs';
 import * as compare from './tools/compare.mjs';
 import * as decogen from './tools/decogen.mjs';
+import * as help from './tools/help.mjs';
 
-const MODULES = [text, audio, game, pipeline, sections, compare, decogen];
+const MODULES = [help, text, audio, game, pipeline, sections, compare, decogen];
 
 const TOOLS = {};
 for (const m of MODULES) for (const [name, t] of Object.entries(m.tools)) {

@@ -319,7 +319,7 @@ export function chartProfile(doc: any, ft: FloorTimes, opt: ProfileOptions = {},
     windows, events: ev,
     camera: {
       checked: checkCam,
-      basis: checkCam ? 'LevelState(src/core/state.ts: vfx state_at·웹 미리보기와 같은 카메라 계산) — 칠 타일을 앞 타일을 친 순간과 자기 순간의 시야에 대어 봄 (MoveTrack 반영, ShakeScreen·장식 가림·타일 투명도는 안 봄)' : '확인 안 함',
+      basis: checkCam ? 'LevelState(src/core/state.ts: vfx state_at 과 같은 카메라 계산) — 칠 타일을 앞 타일을 친 순간과 자기 순간의 시야에 대어 봄 (MoveTrack 반영, ShakeScreen·장식 가림·타일 투명도는 안 봄)' : '확인 안 함',
       view: '16:9, 세로 = 10×zoom/100/1.5 타일 (줌 100 = 6.67×11.85 타일)',
     },
     warnings,

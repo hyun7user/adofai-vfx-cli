@@ -1,6 +1,6 @@
 # adofai-vfx (beta)
 
-> ⚠️ **베타(0.1.0-beta.3)입니다.** CLI·모드·MCP 서버·스킬 모두 기능과 인자, 도구 이름이 예고 없이 바뀔 수 있고, 게임·PACL2 업데이트로 모드가 동작하지 않을 수 있습니다. MCP 서버와 스킬은 0.1.0-beta.2에 처음 들어간 베타라 더 거칠 수 있습니다. 작업할 레벨은 꼭 복사본으로 쓰세요. 문제는 Issues로 알려 주세요. / **Beta** — the CLI, mod, MCP server and skills may change without notice (the MCP server and skills are new since 0.1.0-beta.2); always work on a copy of your level.
+> ⚠️ **베타(0.1.0-beta.4)입니다.** CLI·모드·MCP 서버·스킬의 기능과 인자, 도구 이름은 예고 없이 바뀔 수 있습니다. 게임·PACL2 업데이트로 모드가 멈출 수 있습니다. 작업할 레벨은 꼭 복사본으로 쓰세요. 바뀐 것은 [CHANGELOG.md](CHANGELOG.md), 문제는 Issues로 알려 주세요. / **Beta** — the CLI, mod, MCP server and skills may change without notice; always work on a copy of your level. See [CHANGELOG.md](CHANGELOG.md).
 
 얼불춤(A Dance of Fire and Ice) `.adofai` 레벨의 이펙트·장식을 명령줄에서 고치는 도구 `vfx`, 실행 중인 게임 편집기·PACL2 타임라인에 붙는 UMM 모드 `VfxBridge`, 그리고 AI 에이전트(Claude Code 등)가 이 둘을 쓰게 해 주는 MCP 서버와 스킬 2개입니다.
 
@@ -22,7 +22,7 @@
 | `editor/tests/` | 테스트(원본 맵 없이 돌아감) |
 | `gen/` | 테스트용 시험 레벨 `out/vfx16/`(직접 만든 레벨·그림·소리)과 그 원본 `storyboard.json` |
 | `probe/VfxBridge/` | 게임 연결 UMM 모드(C#). 자세한 것은 [probe/VfxBridge/README.md](probe/VfxBridge/README.md) |
-| `editor/mcp/` | MCP 서버 `adofai-vfx`(베타): `vfx_*`·`audio_*`·`pacl2_*` 도구는 CLI를, `game_*` 도구는 VfxBridge 모드를 부름 |
+| `editor/mcp/` | MCP 서버 `adofai-vfx`(베타): `vfx_*`·`audio_*`·`pacl2_*` 도구는 CLI를, `game_*` 도구는 VfxBridge 모드를 부름. 긴 안내는 `vfx_help`(`mcp/help/*.md`) |
 | `skills/adofai-effects/` | 스킬(베타, **가벼운 판: 수동·기법·장식**): 사람 말을 듣고 그 부분만 고치는 법, 카메라·장식·타일 기법 레시피, 장식 그림 만들기, 장면(사물·이야기) 연출 절차 |
 | `skills/adofai-direct/` | 스킬(베타): 맵 전체 연출을 단계별로(복사 → 구간 → 자연어 설계 → 초안 → 합체 → 다듬기), 단계마다 사람 승인 |
 
@@ -64,8 +64,9 @@ node cli/vfx.ts help
 - 환경 변수(모두 선택):
   - `VFX_GAME_DIR`: 게임 폴더. 기본은 Steam 기본 폴더이고, 다른 Steam 라이브러리에 깔았으면 꼭 줍니다(`game_*` 도구가 `Mods/VfxBridge/bridge.json`을 여기서 찾습니다).
   - `VFX_FFMPEG`: ffmpeg.exe 경로(`game_render`·`game_compare_clips`·곡 분석). 없으면 PATH와 Shotcut 설치 폴더에서 찾습니다.
-- `game_*` 도구는 게임이 켜져 있고 UMM에서 PACL2와 VfxBridge가 켜져 있어야 동작합니다. 나머지 도구는 게임 없이 됩니다.
-- 이 공개판 MCP 서버에는 원 개발 환경에 있던 맵 분석 DB 질의(`vfx_db_query`), 룩·강조 생성(`vfx_looks`, `vfx_accents`; DB 통계에 기댐), 웹 미리보기 도구(`render_*`, `game_compare`)가 없습니다. CLI의 `vfx db`·`vfx looks`·`vfx accents`도 "공개판에 없음"을 알리고 끝납니다.
+- `game_*` 도구는 게임이 켜져 있고 UMM에서 PACL2와 VfxBridge가 켜져 있어야 동작합니다. 나머지 도구는 게임 없이 됩니다. `game_status`의 "선택한 타일"은 VfxBridge 0.2.0 이상에서 나옵니다.
+- 도구 설명은 짧게 두고, 절차·좌표·옵션·결과 필드는 `vfx_help`에 주제별로 있습니다(`topic` 없이 부르면 주제 목록).
+- 맵 분석 DB(`vfx db`), 룩·강조 생성(`vfx looks`·`vfx accents`), 웹 미리보기는 들어 있지 않습니다. CLI에서 그 명령을 부르면 안내만 하고 끝납니다.
 - `node tools/build.mjs`로 `dist/`를 만들어 두면 서버가 빌드본을 쓰고, 고친 뒤 다시 빌드하면 다음 호출부터 새 코드를 씁니다. `dist/`가 없으면 `cli/vfx.ts`를 바로 씁니다.
 
 **스킬(선택, 베타)** — Claude Code
@@ -79,8 +80,8 @@ New-Item -ItemType Junction -Path .claude\skills\adofai-direct -Target C:\path\t
 ```
 
 - 스킬은 위 MCP 서버(`adofai-vfx`)의 도구를 쓴다고 가정합니다. MCP 서버를 먼저 연결하세요.
-- 이펙트 스킬은 **가벼운 판**입니다. 원 개발 환경의 오토이펙트(관행대로 구간 전체에 깔기), 관행 규칙·값 분포, 룩·강조 생성은 남의 맵 분석에서 나온 것이라 넣지 않았습니다. 들어 있는 것은 직접 만든 기법 레시피와 장식 노하우입니다.
-- 스킬에 담긴 기본 방향(가벼운 필터 + 플랫 디자인·장식 위주, 단계마다 사람 승인, 남의 맵 스타일 따라 하기 없음)은 원 개발자의 작업 방식입니다. 필요하면 고쳐 쓰세요.
+- 이펙트 스킬은 **가벼운 판**입니다. 사람 말을 듣고 그 부분만 고치는 수동 편집, 기법 레시피, 장식 만들기만 들어 있습니다. 구간 전체에 관행대로 까는 오토이펙트와 남의 맵에서 뽑은 관행 규칙·값 분포는 없습니다.
+- 스킬의 기본 방향은 가벼운 필터 + 플랫 디자인·장식 위주, 단계마다 사람 승인, 남의 맵 스타일 따라 하지 않기입니다. 필요하면 고쳐 쓰세요.
 
 ## CLI 사용 예
 
@@ -126,6 +127,7 @@ node cli/vfx.ts undo ..\work\test\test.adofai
   - PACL2가 업데이트되어 내부 이름이 바뀌면 모드가 `pacl2_changed`를 돌려주고 멈춥니다(확인한 판 2.5.501).
   - 모드는 같은 PC(127.0.0.1)에서 토큰을 가진 프로그램만 받습니다.
   - 모드를 부르는 방법은 MCP 서버의 `game_*` 도구(베타)나 HTTP API 직접 호출입니다.
+- 게임이 업데이트되면 `node tools/events-info.mjs`(게임의 이벤트 정의를 `work/game-events/`에 저장) → `node tools/events-diff.mjs`(이 저장소의 사전과 비교)로 새 이벤트·필드를 확인할 수 있습니다. 모드 0.2.0 이상이 필요합니다.
 - 모드는 게임을 불안정하게 만들 수 있습니다. 게임이 업데이트되면 UMM과 모드를 지우고 호환되는 판을 다시 설치하세요.
 
 ## 검증 범위
@@ -148,7 +150,7 @@ node cli/vfx.ts undo ..\work\test\test.adofai
 ## 이 도구로 만든 맵을 올릴 때
 
 - 7th Beat Games의 UGC 규칙([ugc-rules](https://7thbeat.notion.site/ugc-rules))은 생성형 AI를 쓴 경우 설명란에 쓴 정도와 쓴 곳을 밝히라고 합니다(No AI / Minor AI use / Major AI use).
-  - 이 도구의 매크로·룩·장식 생성은 사람이 고른 값을 코드로 펼치는 것이라 그 자체로 생성형 AI는 아닙니다.
+  - 이 도구의 매크로와 장식 그림 생성은 사람이 고른 값을 코드로 펼치는 것이라 그 자체로 생성형 AI는 아닙니다.
   - 하지만 AI 에이전트가 이 도구로 연출을 만들었다면 AI 사용 표시가 필요할 수 있습니다. 규칙 원문을 확인하고 판단하세요.
   - `tools/release-check.ts` 결과에 AI 사용 표시 제안이 들어 있습니다.
 - PACL2 전용 이벤트를 쓴 레벨은 순정 게임에서 플레이할 수 없어서 Workshop에서 숨겨질 수 있습니다.

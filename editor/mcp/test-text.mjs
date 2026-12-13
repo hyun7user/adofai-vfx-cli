@@ -8,7 +8,9 @@
 //   --env       extra environment for the server, e.g. --env VFX_MCP_SPAWN=1
 // Cases:
 //   1. initialize / tools/list: instructions sections, exact tool names, no duplicates, object schemas, the old tools'
-//      schemas equal to the snapshot work/_s1test/tools-before.json (if present)
+//      schemas equal to the snapshot work/_s1test/tools-before.json (if present) with the description texts left out
+//      (the descriptions are short on purpose and the long text is in vfx_help; names, types, enums, required lists and
+//      nesting must stay the same; test-schema.mjs checks the moved text)
 //   3. new tools: vfx_deco_add → vfx_deco_tag → vfx_deco_rename_tag → vfx_deco_rm (level ends byte-identical),
 //      vfx_apply dry_run (creates nothing) and vfx_apply storyboard_json (creates a level)
 //   4. temp-file race: 8 parallel vfx_add (params, dry_run) on two levels + pacl2_check
@@ -100,7 +102,7 @@ const bytes = (f) => fs.readFileSync(f);
 const OLD = ['vfx_summary', 'vfx_show', 'vfx_macros', 'vfx_add', 'vfx_set', 'vfx_rm', 'vfx_mv', 'vfx_deco_list', 'vfx_settings', 'vfx_deco_show', 'vfx_deco_set',
   'vfx_validate', 'vfx_lag', 'vfx_optimize', 'pacl2_events', 'pacl2_check', 'vfx_history', 'vfx_undo', 'vfx_redo', 'vfx_diff',
   'audio_analyze', 'audio_image', 'game_status', 'game_open', 'game_reload', 'game_seek', 'game_capture', 'game_strip', 'game_playstrip', 'game_render'];
-const NEW = ['vfx_deco_add', 'vfx_deco_tag', 'vfx_deco_rename_tag', 'vfx_deco_rm', 'vfx_apply', 'vfx_state_at', 'vfx_chart_profile', 'vfx_new', 'vfx_comments', 'vfx_stage', 'vfx_sections', 'vfx_merge', 'game_compare_clips', 'vfx_deco_gen'];
+const NEW = ['vfx_deco_add', 'vfx_deco_tag', 'vfx_deco_rename_tag', 'vfx_deco_rm', 'vfx_apply', 'vfx_state_at', 'vfx_chart_profile', 'vfx_new', 'vfx_comments', 'vfx_stage', 'vfx_sections', 'vfx_merge', 'game_compare_clips', 'vfx_deco_gen', 'vfx_help'];
 // old tools whose description/schema was changed on purpose since the snapshot (G3/G4 wording, G9 newWarnings, G11 layers.flash,
 // G12): left out of the snapshot comparison
 const CHANGED = new Set(['vfx_macros', 'vfx_add', 'vfx_deco_set', 'game_seek', 'game_capture', 'game_strip', 'game_render']);
@@ -121,9 +123,13 @@ const CHANGED = new Set(['vfx_macros', 'vfx_add', 'vfx_deco_set', 'game_seek', '
   const snap = path.join(STUDY, 'work', '_s1test', 'tools-before.json');
   if (fs.existsSync(snap)) {
     const before = JSON.parse(fs.readFileSync(snap, 'utf8')).tools;
-    const diff = before.filter((t) => !CHANGED.has(t.name) && !util.isDeepStrictEqual(t, tools.find((x) => x.name === t.name))).map((t) => t.name);
-    check('1 old tools: name/description/schema equal to tools-before.json', !diff.length, diff.join(', '));
+    // the schema without any description string (the shape a client validates against)
+    const shape = (v) => (Array.isArray(v) ? v.map(shape) : v && typeof v === 'object'
+      ? Object.fromEntries(Object.entries(v).filter(([k, x]) => !(k === 'description' && typeof x === 'string')).map(([k, x]) => [k, shape(x)])) : v);
+    const diff = before.filter((t) => !CHANGED.has(t.name) && !util.isDeepStrictEqual(shape(t), shape(tools.find((x) => x.name === t.name)))).map((t) => t.name);
+    check('1 old tools: name/schema (without description texts) equal to tools-before.json', !diff.length, diff.join(', '));
   } else console.log('note 1 no work/_s1test/tools-before.json: schema snapshot not compared');
+  check('1 every tool has a non-empty description', tools.every((t) => typeof t.description === 'string' && t.description.trim()), tools.filter((t) => !t.description?.trim()).map((t) => t.name).join(','));
 }
 
 

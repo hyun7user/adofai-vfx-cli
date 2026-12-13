@@ -17,9 +17,10 @@ import crypto from 'node:crypto';
 import { diff, invert, apply, patchSize } from '../src/core/history.ts';
 import type { Patch } from '../src/core/history.ts';
 import { BACKUP_DIR } from '../src/io/folder.ts';
+import { envNum } from './envnum.ts';
 
-export const MAX_ENTRIES = Number(process.env.VFX_HISTORY_MAX || 100);
-export const MAX_BYTES = Number(process.env.VFX_HISTORY_BYTES || 32 * (1 << 20));
+export const MAX_ENTRIES = envNum('VFX_HISTORY_MAX', 100, 1, 10_000, true);                     // entries
+export const MAX_BYTES = envNum('VFX_HISTORY_BYTES', 32 * (1 << 20), 1 << 20, 1 << 30, true);  // 1 MiB … 1 GiB
 
 export type SideFile = { path: string; before: string | null; after: string | null };   // base64, null = absent
 export type Entry = {

@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { computeFeatures, AUDIO_VERSION, SR } from '../src/core/audio.ts';
 import type { Features } from '../src/core/audio.ts';
 import { encodePng } from './png.ts';
+import { envNum } from './envnum.ts';
 
 // ------------------------------------------------------------------ ffmpeg
 
@@ -38,7 +39,7 @@ export class AudioError extends Error { hint: string; constructor(m: string, hin
  *  (one channel only when the file itself is mono: BS.1770 counts both channels of a stereo file, even dual-mono) */
 /** a stalled ffmpeg (stuck file or drive) is killed after this long, so no caller (the MCP server's 300 s audio
  *  timeout included) leaves an ffmpeg running; VFX_FFMPEG_TIMEOUT_MS overrides it */
-const DECODE_TIMEOUT_MS = Number(process.env.VFX_FFMPEG_TIMEOUT_MS) > 0 ? Number(process.env.VFX_FFMPEG_TIMEOUT_MS) : 240_000;
+const DECODE_TIMEOUT_MS = envNum('VFX_FFMPEG_TIMEOUT_MS', 240_000, 1_000, 3_600_000);   // 1 s … 1 h
 export function decodeAudio(file: string, sr = SR): { mono: Float32Array; channels: Float32Array[] } {
   const ff = findFfmpeg();
   if (!ff) throw new AudioError('ffmpeg를 찾지 못했습니다', 'Shotcut을 설치하거나(그 안의 ffmpeg.exe를 씀) ffmpeg를 PATH에 넣으세요. 다른 위치면 환경 변수 VFX_FFMPEG=<ffmpeg 경로>.');

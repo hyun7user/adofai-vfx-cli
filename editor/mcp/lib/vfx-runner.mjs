@@ -36,7 +36,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Worker } from 'node:worker_threads';
-import { EDITOR, STUDY, VFX, log, serialQueue } from './common.mjs';
+import { EDITOR, STUDY, VFX, log, serialQueue, envNum } from './common.mjs';
 
 export const MODE = process.env.VFX_MCP_SPAWN === '1' ? 'spawn' : 'worker';
 const SEL = process.env.VFX_MCP_VFX || '';
@@ -44,8 +44,9 @@ const DIST_JS = path.join(EDITOR, 'dist', 'js', 'cli', 'vfx.js');
 const SPAWN_ENTRY = !SEL || SEL === 'src' ? VFX : SEL === 'dist' ? path.join(EDITOR, 'dist', 'vfx.mjs') : path.resolve(SEL);
 const q = serialQueue(), aq = serialQueue();
 
-const TEST_MS = process.env.VFX_TEST === '1' && process.env.VFX_MCP_TEXT_TIMEOUT_MS ? Number(process.env.VFX_MCP_TEXT_TIMEOUT_MS) : null;
-const TEST_AT = process.env.VFX_MCP_TEXT_TIMEOUT_AT ? new Set(process.env.VFX_MCP_TEXT_TIMEOUT_AT.split(',').map(Number)) : null;
+const TEST_MS = process.env.VFX_TEST === '1' ? envNum('VFX_MCP_TEXT_TIMEOUT_MS', null, 1, 600_000, true) : null;   // 1 ms … 10 min
+const TEST_AT_N = (process.env.VFX_MCP_TEXT_TIMEOUT_AT || '').split(',').map((s) => Number(s.trim())).filter((n) => Number.isInteger(n) && n >= 1);
+const TEST_AT = process.env.VFX_MCP_TEXT_TIMEOUT_AT ? new Set(TEST_AT_N) : null;   // given but no valid number → no call
 let calls = 0;
 
 export function runVfx(args, { timeoutMs = 120_000, lane = 'text' } = {}) {

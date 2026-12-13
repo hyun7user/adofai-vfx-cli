@@ -1,8 +1,8 @@
 # 장식 이미지 만들기와 넣기 (deco-gen)
 
-보는 사람이 "이쁘다"고 느끼는 화면은 필터보다 **테마 색에 맞춘 장식 그림**(하트·햇살 배경·반짝이·모서리 장식)에서 나오는 경우가 많다. 남의 에셋을 쓰지 않고, 기준 색 하나에서 색을 파생해 투명 PNG를 코드로 그린다.
+화면을 예쁘게 만드는 것은 필터보다 **테마 색에 맞춘 장식 그림**(하트·햇살 배경·반짝이·모서리 장식)일 때가 많다. 기준 색 하나에서 색을 파생해 투명 PNG를 코드로 그린다.
 
-- **장식 그림이 필요하면 `vfx deco_gen`(MCP `vfx_deco_gen`)으로 그린다.** 남의 이미지를 가져오지 않는다. 그림은 `<레벨 폴더>/deco/` 에 PNG + `manifest.json`(파일·크기·색·권장 size/depth·만든 명령)으로 저장되고, 같은 이름이 있으면 아무것도 쓰지 않고 알린다(`--name`·`--prefix` 또는 일부러 `--overwrite`).
+- **장식 그림이 필요하면 `vfx deco_gen`(MCP `vfx_deco_gen`)으로 그린다.** 남의 이미지·에셋을 가져오지 않는다. 그림은 `<레벨 폴더>/deco/` 에 PNG + `manifest.json`(파일·크기·색·권장 size/depth·만든 명령)으로 저장되고, 같은 이름이 있으면 아무것도 쓰지 않고 알린다(`--name`·`--prefix` 또는 일부러 `--overwrite`).
 - `--add`(MCP `add:true`)를 주면 권장 size·depth 로 장식까지 넣는다(`vfx batch` 한 번: 검증·백업·편집 기록 1개). `--dry-run` 먼저. 배치·움직임은 그 뒤 `vfx deco set`·패턴 매크로(ring·grid·stagger·everyBeat·spinSteps).
 - 코드: `editor/cli/decogen.ts`(도형·팔레트·manifest·명령), `editor/cli/decopath.ts`(선·곡선). 레벨 없이 시험할 때는 `node editor/tools/deco-gen.ts …`(같은 코드, `--out` 아무 폴더, `preview` 비교 격자).
 
@@ -33,7 +33,7 @@ MCP: `vfx_deco_gen {level, action:"shape", shape:"heart", base:"#ff6fa8", size:1
 - 같은 시드 = 같은 바이트. 시드는 팔레트의 범위 안 색(배경 명도·강조색 등)과 파티클 배치에만 쓰인다.
 - `--out`(기본 `deco`)은 레벨 폴더 안 하위 폴더다. manifest 의 `image` 는 레벨 폴더 기준 경로(`deco/pink-heart.png`)라 장식이 그대로 참조한다. 레벨 폴더 밖은 거부.
 - 같은 이름 PNG 가 있으면 거부(아무것도 안 씀). `--overwrite` 로 다시 그리면 manifest 는 같은 파일 항목만 바꾼다(다른 항목 유지).
-- manifest 의 `generator` 는 `deco-gen …` 이다. 출시 전 검사(`tools/release-check.ts`)가 이것으로 "장식 생성기 그림"을 알아보고 그림 분야 AI 사용으로 센다.
+- manifest 의 `generator` 는 `deco-gen …` 이다. 출시 전 검사(`editor/tools/release-check.ts`)가 이것으로 "장식 생성기 그림"을 알아보고 그림 분야 AI 사용으로 센다.
 
 ## 2. 도형
 
@@ -136,7 +136,7 @@ vfx deco_gen curves $L --base "#ff6fa8" --prefix pink [--scale 0.25]
 | `--progress 0..1` | 경로를 처음부터 이만큼만(그려지는 효과). 굵기·색은 완성본과 같고, 채우기는 0.8 이후 나타남 |
 | `--frames N` · `--beats B` | 1/N … N/N 그린 N장(`이름-f01.png` …), imageSequence 인자(gapMs = B박, 레벨 BPM)를 알려 줌. `--add --beat 박` 이면 장식·이벤트까지 |
 
-품질: 곡선을 출력 픽셀 기준 0.02px 오차로 잘게 나눈 뒤 픽셀마다 정확한 거리로 1px 안티에일리어싱을 한다(원 가장자리 알파가 이상값과 0.021 안에서 맞음, 테스트). 작은 크기(46px)도 계단이 없다 — 시연 격자의 확대 줄.
+품질: 곡선을 출력 픽셀 기준 0.02px 오차로 잘게 나눈 뒤 픽셀마다 정확한 거리로 1px 안티에일리어싱을 한다(원 가장자리 알파가 이상값과 0.021 안에서 맞음, 테스트). 작은 크기(46px)도 계단이 없다.
 
 ## 7. 그려지는 효과 (프레임 바꾸기)
 
@@ -151,10 +151,10 @@ vfx deco_gen curves $L --base "#ff6fa8" --prefix pink [--scale 0.25]
 1. `vfx deco_gen path $L --preset heart-curve --base "#ff6fa8" --frames 8 --beats 2` → `deco/heart-curve-f01.png` … `f08.png` (모든 프레임이 같은 캔버스 크기라 장식 크기가 바뀌지 않음) + 붙여 쓸 imageSequence 인자 출력.
 2. 첫 프레임을 장식으로 넣는다: `{"op":"deco","action":"add","deco":{"image":"deco/heart-curve-f01.png","tag":"hdraw","size":22,"depth":-8,"visible":true}}`. 처음엔 안 보이게 하려면 `visible:false` 로 넣고 시작 박에 md `visible:true`.
 3. `{"op":"add","what":"imageSequence","beat":8,"params":{"tag":"hdraw","images":["deco/heart-curve-f01.png", …, "deco/heart-curve-f08.png"],"gapMs":125}}` (2박·BPM 120·8장이면 125ms = 0.25박 간격).
-4. `vfx state_at --beat 8.6 --only deco` 로 그 박의 이미지 이름을 본다(시연: 8.1 f01 · 8.6 f03 · 9.1 f05 · 9.6 f07 · 10 f08).
+4. `vfx state_at --beat 8.6 --only deco` 로 그 박의 이미지 이름을 본다(예: 8.1 f01 · 8.6 f03 · 9.1 f05 · 9.6 f07 · 10 f08).
 
 주의:
-- 프레임 수 × 이미지 크기만큼 텍스처가 늘어난다(512² 8장 ≈ 8MB). 매끄러움은 8~16장이면 충분하다. 사이에 SetSpeed 가 있으면 gapMs→각도 변환이 어긋날 수 있다(macros 문서).
+- 프레임 수 × 이미지 크기만큼 텍스처가 늘어난다(512² 8장 ≈ 8MB). 매끄러움은 8~16장이면 충분하다. 사이에 SetSpeed 가 있으면 gapMs→각도 변환이 어긋날 수 있다.
 - 같은 효과를 반복하려면 imageSequence 에 `eventTag` 를 주고 RepeatEvents 를 쓰거나, 다시 f01 로 바꾸는 imageSwap 을 넣는다.
 
 대안(이미지 교체를 쓰지 않을 때): 프레임 N장을 모두 같은 위치에 장식으로 겹쳐 두고(`visible:false`, 태그 `hd1`…`hdN`), `stagger` 로 차례로 `visible:true`(또는 opacity 0→100) 를 준다. 뒤 프레임이 앞 프레임을 덮으므로 끄지 않아도 된다. 장식 수가 N배라 편집이 무겁고, 다 그린 뒤엔 앞 프레임들을 꺼 두는 것이 좋다.
@@ -177,7 +177,7 @@ vfx deco_gen split $L --mode slash --count 4 --base "#5b7cfa" --add             
 vfx deco_gen split $L --mode shards --count 14 --seed glass3 --source deco/door.png --at 1.5,1 --crack 3 --name glass   # 깨지는 유리 문
 # 물결 띠: 폭 = 파장의 정수 배(≥ 화면 폭 + 파장)라 이음새 없이 흘린다
 vfx deco_gen waveband $L --base "#3fa9ff" --wavelength 480 --amp 36 --base-height 320 --line-width 6
-vfx deco_gen waveband $L --layers 3 --base "#5b7cfa" --bg "#12174d" --preset depth --add  # 입체 3층(초안 D 프리셋): 그라데이션·하이라이트·그림자, 뒤층은 배경색 쪽으로 흐리게
+vfx deco_gen waveband $L --layers 3 --base "#5b7cfa" --bg "#12174d" --preset depth --add  # 입체 3층(depth 프리셋): 그라데이션·하이라이트·그림자, 뒤층은 배경색 쪽으로 흐리게
 #   기본은 단색 층(중립). --preset depth = --gradient true --haze 0.6 --highlight 3 --shadow 26 (준 옵션이 우선)
 #   --haze 0~1 (뒤층이 --bg 쪽으로 섞이는 비율; 밝은 배경이면 밝은 쪽으로, 기본 0) · --bg 색(기본 기준색:dark:0.7)
 #   --gradient true|false (세로 그라데이션·하이라이트·그림자) · --highlight px (능선 선, 뒤층일수록 가늘게) · --shadow px (능선 위 그림자, 맨 뒤 층 없음)

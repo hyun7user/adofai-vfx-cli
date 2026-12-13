@@ -1,7 +1,8 @@
 // VfxBridge — connects the vfx CLI / MCP server to the game's level editor and the PACL2 timeline.
 //   HTTP on 127.0.0.1 only. Port and a random token are written to <mod folder>/bridge.json while the mod runs.
-//   Every request needs the header  X-Vfx-Token: <token>  (or ?token=). Arguments go in the query string.
-//   POST /api/<command>  — status | timing | open | reload | seek | capture | strip | playstrip  (see README.md)
+//   Every request needs the header  X-Vfx-Token: <token>  (header only since 0.2.0: a ?token= in the URL is not accepted,
+//   so the token never lands in a URL, a log or a history). Arguments go in the query string.
+//   POST /api/<command>  — status | timing | events_info | open | reload | seek | capture | strip | playstrip  (see README.md)
 //   Answers are JSON; images come back as base64 PNG.
 //   test_* commands (TestHooks.cs) act out a person for the automated test; they answer only while test-mode.on exists.
 // Requests are queued and run one at a time on Unity's main thread (status and timing answer at once, even while
@@ -31,7 +32,7 @@ namespace VfxBridge
     {
         internal static UnityModManager.ModEntry mod;
         internal static Runner runner;
-        public const string Version = "0.1.1";
+        public const string Version = "0.2.0";
 
         public static bool Load(UnityModManager.ModEntry modEntry)
         {
@@ -310,7 +311,7 @@ namespace VfxBridge
                     int qi = target.IndexOf('?');
                     var pathPart = qi >= 0 ? target.Substring(0, qi) : target;
                     var q = ParseQuery(qi >= 0 ? target.Substring(qi + 1) : "");
-                    string tok; headers.TryGetValue("X-Vfx-Token", out tok); if (tok == null) q.TryGetValue("token", out tok);
+                    string tok; headers.TryGetValue("X-Vfx-Token", out tok);
                     if (tok != Token) { Write(s, 401, new J().B("ok", false).S("code", "bad_token").S("error", "토큰이 맞지 않음 (bridge.json의 token)").ToString()); return; }
                     if (!pathPart.StartsWith("/api/")) { Write(s, 404, new J().B("ok", false).S("code", "not_found").S("error", "경로는 /api/<명령>").ToString()); return; }
                     var job = new Job { Cmd = pathPart.Substring(5).Trim('/'), Q = q };
@@ -443,7 +444,7 @@ namespace VfxBridge
             foreach (var k in new[] { "editor", "game", "tile" }) if (j.Q.TryGetValue(k, out v)) n = Math.Max(1, v.Split(',').Length);
             switch (j.Cmd)
             {
-                case "status": case "timing": return 10;
+                case "status": case "timing": case "events_info": return 10;
                 case "test_scene": return 60;
                 case "test_audioclock": return 45;
                 case "render_cancel": return 10;
@@ -468,7 +469,7 @@ namespace VfxBridge
             j.Deadline = DateTime.UtcNow.AddSeconds(limit);
             lock (qlock)
             {
-                if (j.Cmd == "status" || j.Cmd == "timing" || j.Cmd == "render_cancel") quick.Enqueue(j);
+                if (j.Cmd == "status" || j.Cmd == "timing" || j.Cmd == "render_cancel" || j.Cmd == "events_info") quick.Enqueue(j);
                 else if (renderActive || (current != null && current.Cmd == "render"))
                     j.Fail("rendering", "영상 렌더 중이라 받지 않음 (" + renderFrame + "/" + renderFrames + "프레임). 끝날 때까지 기다리거나 render_cancel로 멈추세요", 409);
                 else if (queue.Count >= MaxQueue) j.Fail("busy", "대기 중인 명령이 너무 많음 (" + MaxQueue + "개)", 503);
@@ -486,7 +487,7 @@ namespace VfxBridge
                 lock (qlock) { j = quick.Count > 0 ? quick.Dequeue() : null; }
                 if (j == null) break;
                 var jj = j;
-                Finish(jj, () => jj.Cmd == "timing" ? Timing() : jj.Cmd == "render_cancel" ? CancelRender() : Status());
+                Finish(jj, () => jj.Cmd == "timing" ? Timing() : jj.Cmd == "render_cancel" ? CancelRender() : jj.Cmd == "events_info" ? EventsInfo() : Status());
             }
             if (current == null)
             {
@@ -598,7 +599,7 @@ namespace VfxBridge
                 case "render": return RenderCmd(j.Q, set);   // Render.cs
                 default:
                     if (j.Cmd.StartsWith("test_", StringComparison.Ordinal)) return TestDispatch(j, set);   // TestHooks.cs
-                    throw new BridgeError("unknown_command", "알 수 없는 명령: " + j.Cmd + " (status, timing, open, reload, seek, capture, strip, playstrip)", 404);
+                    throw new BridgeError("unknown_command", "알 수 없는 명령: " + j.Cmd + " (status, timing, events_info, open, reload, seek, capture, strip, playstrip)", 404);
             }
         }
 
@@ -733,6 +734,7 @@ namespace VfxBridge
                 catch { }
                 if (ed.floors != null && !ed.isLoading) { j.N("tiles", ed.floors.Count); if (ed.floors.Count > 1) j.N("entryTime1", Entry1(ed)).N("entrySum", EntrySum(ed)); }
                 try { j.B("unsaved", Unsaved(ed)); } catch { }
+                try { var sel = SelectedTiles(ed); if (sel != null) j.Raw("selection", SelectionJson(sel)); } catch { }   // EventsInfo.cs
                 try { if (ed.events != null) j.N("events", ed.events.Count); } catch { }
                 j.B("noticePopup", NoticeUp());   // the editor's notice window is up (it blocks a person's clicks)
             }

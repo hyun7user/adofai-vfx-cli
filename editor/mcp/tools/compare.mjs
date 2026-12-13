@@ -166,12 +166,12 @@ async function compareClips(a, ctx) {
 
 const T = {
   vfx_merge: {
-    description: '초안 레벨(같은 채보의 다른 사본; 타일 수·각도·타일 시각이 다르면 거부)의 박 범위 [from, to) 이펙트 이벤트를 본 레벨로 옮긴다(vfx merge). 게임플레이(SetSpeed·Twirl·Pause·Hold·MultiPlanet·FreeRoam·AutoPlayTiles·ScaleMargin·PositionTrack·SetConditionalEvents·KeyLimiter …)·소리(PlaySound·SetHitsound)·EditorComment·Bookmark·모르는 종류는 옮기지 않음(개수 보고). decos=true면 장식 이벤트(MoveDecorations·SetText·SetObject·파티클·PACL2 Follow/OrbitDecoration)와 그들이 쓰는 장식 정의도(본 레벨에 같은 태그의 다른 장식이 있으면 <태그>_m<n>로 바꿔 복사), pacl2=true면 PACL2 로직(SetVariable·Program …)도. 초안과 똑같은 이벤트는 건너뜀. overlap: keep-base(기본; 같은 순간·종류·대상이 겹치는 초안 이벤트는 버림) | both(다른 것 모두 추가) | replace(범위 안 본 레벨의 같은 종류 이펙트를 지우고 초안 것; PACL2 이벤트는 지우지 않음). close_state(기본 true): 박 to 직전 SetFilter·SetFilterAdvanced·Bloom·HallOfMirrors·배경·카메라 줌/회전·트랙 색(ColorTrack)이 본 레벨과 다르면 박 to에 되돌리는 이벤트를 그 순간 본 레벨 이벤트보다 앞에 넣음(끄기 먼저; 박 to에서 움직이는 중인 카메라, 카메라 위치·ScreenScroll·ScreenTile은 보고만). 결과: 추가·지움·버림 목록, 진입 표(박 from 직전 켜져 있던 것이 범위 안에서 꺼지는지 본/합친 뒤), 경계 표, to를 넘어가는 이벤트, batch 결과. 쓰기는 vfx batch 한 번(dry_run 먼저, 검증·백업·편집 기록 1개, vfx_undo 한 번에 되돌림).',
+    description: '초안 레벨(같은 채보 사본)의 박 범위 이펙트 이벤트를 본 레벨로 옮긴다(게임플레이·소리·모르는 종류는 안 옮김, PACL2 이벤트는 지우지 않음). close_state(기본 true)는 박 b에 상태를 되돌린다. vfx batch 한 번, dry_run 먼저. 자세히: vfx_help topic="pipeline".',
     props: {
-      level: { ...LEVEL, description: '본 레벨 .adofai 절대 경로 (여기에 씀)' }, draft: { type: 'string', description: '초안 레벨 .adofai 절대 경로 (읽기만)' },
-      beats: { type: 'string', description: '박 범위 "a-b" (a 이상 b 미만, 박 0 = 타일 1)' },
-      decos: { type: 'boolean' }, pacl2: { type: 'boolean' },
-      overlap: { type: 'string', enum: ['keep-base', 'replace', 'both'] }, close_state: { type: 'boolean', description: '기본 true' },
+      level: { ...LEVEL, description: '본 레벨 (여기에 씀)' }, draft: { type: 'string', description: '초안 레벨 (읽기만)' },
+      beats: { type: 'string', description: '박 범위 "a-b" (끝 제외)' },
+      decos: { type: 'boolean', description: '장식 이벤트·정의도' }, pacl2: { type: 'boolean', description: 'PACL2 로직도' },
+      overlap: { type: 'string', enum: ['keep-base', 'replace', 'both'], description: '기본 keep-base' }, close_state: { type: 'boolean', description: '박 b에 상태 되돌리기 (기본 true)' },
       dry_run: DRY, force: FORCE,
     }, required: ['level', 'draft', 'beats'],
     call: async (a) => {
@@ -185,17 +185,17 @@ const T = {
     },
   },
   game_compare_clips: {
-    description: '같은 박 범위를 레벨마다 게임에서 렌더(game_render, 레벨을 차례로 game_open/game_reload)해 번호·라벨을 붙인 조각을 한 영상으로 나란히(3개까지 가로, 그 이상 격자) 합치고, 같은 순간들의 프레임 띠 격자 PNG(행 = 레벨, 열 = 같은 순간)도 만든다. 초안 여러 개 비교용. 게임 편집기에 저장 안 한 변경이 있으면 거부. 끝나면 원래 열려 있던 레벨을 다시 연다. 라벨은 PNG로 겹침(영문·숫자만, 다른 글자는 ?). 소리는 1번 조각. 조각마다 game_render 한 번이라 시간이 걸린다(estimate로 한 조각 크기를 먼저 보려면 game_render).',
+    description: '같은 박 범위를 레벨마다 게임에서 렌더해 번호 붙인 한 영상과 프레임 띠 PNG로(초안 비교). 조각마다 game_render라 오래 걸린다. 저장 안 한 변경이 있으면 거부. 자세히: vfx_help topic="pipeline".',
     props: {
-      levels: { type: 'array', items: { type: 'string' }, description: '레벨 .adofai 절대 경로 1~9개 (번호 순서; 하나면 결과 확인용 한 조각)' },
+      levels: { type: 'array', items: { type: 'string' }, description: '레벨 절대 경로 1~9개 (번호 순서)' },
       beats: { type: 'string', description: '박 범위 "a-b"' },
-      labels: { type: 'array', items: { type: 'string' }, description: '라벨 (기본 파일 이름)' },
-      out: { type: 'string', description: '합친 mp4 경로 (기본 work/render/compare_b<a>-<b>_<시각>.mp4; 프레임 격자는 <out>_frames.png)' },
-      mode: { type: 'string', enum: ['share', 'hq', 'lossless'], description: '조각 렌더 모드 (기본 share; 합친 영상은 늘 H.264 CRF 20)' },
-      layout: { type: 'string', enum: ['auto', 'row', 'grid'] }, width: { type: 'number', description: '칸 하나 가로 (기본 2개 960, 그 이상 640)' },
+      labels: { type: 'array', items: { type: 'string' }, description: '라벨 (영문·숫자, 기본 파일 이름)' },
+      out: { type: 'string', description: '합친 mp4 경로' },
+      mode: { type: 'string', enum: ['share', 'hq', 'lossless'], description: '조각 렌더 모드 (기본 share)' },
+      layout: { type: 'string', enum: ['auto', 'row', 'grid'] }, width: { type: 'number', description: '칸 가로 픽셀' },
       fps: { type: 'number', description: '기본 30' }, frames: { type: 'number', description: '프레임 띠 열 수 (기본 6, 최대 12)' },
-      frameBeats: { type: 'array', items: { type: 'number' }, description: '프레임 띠에 잡을 박 목록(최대 12, beats 범위 안). 주면 frames 대신 이 순간들' },
-      force: { type: 'boolean', description: 'game_render의 디스크 80% 경고를 넘김' },
+      frameBeats: { type: 'array', items: { type: 'number' }, description: '프레임 띠 박 목록 (frames 대신)' },
+      force: { type: 'boolean', description: 'game_render 디스크 경고를 넘김' },
     }, required: ['levels', 'beats'],
     call: (a, ctx) => compareClips(a, ctx),
   },

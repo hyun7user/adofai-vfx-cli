@@ -33,6 +33,7 @@ namespace VfxBridge
             {
                 case "test_timeline_click": return TestTimelineClick(set);
                 case "test_edit": return TestEdit(j.Q, set);
+                case "test_select": return TestSelect(j.Q, set);
                 case "test_play": return TestPlay(j.Q, set);
                 case "test_scene": return TestScene(j.Q, set);
                 case "test_drag": return TestDrag(j.Q, set);
@@ -126,6 +127,26 @@ namespace VfxBridge
             try { ed.DeselectFloors(); } catch { }
             yield return Frames(1);
             set(new J().B("ok", true).N("tile", tile).B("unsavedBefore", before).B("unsavedAfter", Unsaved(ed)).N("eventsBefore", n0).N("eventsAfter", n1).ToString());
+        }
+
+        /// select tiles like a click (from=N) or a shift-click range (from=N&to=M); none=1 clears the selection.
+        /// The selection stays (status.selection shows it); nothing in the level changes.
+        IEnumerator TestSelect(Dictionary<string, string> q, Action<string> set)
+        {
+            var ed = Editor();
+            int last = ed.floors.Count - 1, a = 0, b = -1; string v;
+            if (Flag(q, "none")) ed.DeselectFloors();
+            else
+            {
+                if (q.TryGetValue("from", out v)) int.TryParse(v, out a);
+                b = a; if (q.TryGetValue("to", out v)) int.TryParse(v, out b);
+                a = Math.Max(0, Math.Min(last, a)); b = Math.Max(0, Math.Min(last, b));
+                if (a == b) ed.SelectFloor(ed.floors[a], false);
+                else ed.MultiSelectFloors(ed.floors[Math.Min(a, b)], ed.floors[Math.Max(a, b)], true);
+            }
+            yield return Frames(2);
+            var sel = SelectedTiles(ed);
+            set(new J().B("ok", true).Raw("selection", sel == null ? "null" : SelectionJson(sel)).B("unsaved", Unsaved(ed)).ToString());
         }
 
         /// start (on=1) or stop (on=0) playback in the editor, like pressing Space / Esc

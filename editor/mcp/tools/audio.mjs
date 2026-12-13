@@ -6,22 +6,22 @@ import { STUDY, LEVEL, lvl, flag, opt } from '../lib/common.mjs';
 import { runVfx } from '../lib/vfx-runner.mjs';
 
 const AUDIO_VIEWS = ['section', 'energy', 'bands', 'onsets', 'sync'];
-const BEATS = { type: 'string', description: '박 구간 "64-96" (끝 박 제외). 박 0 = 타일 1을 치는 순간(레벨 기본 BPM)' };
+const BEATS = { type: 'string', description: '박 구간 "64-96"(끝 제외), 박 0 = 타일 1' };
 const AUDIO_TOOLS = {
   audio_analyze: {
-    description: '레벨의 곡을 분석해 연출 위치를 정할 근거를 준다(ffmpeg 디코딩, 곡 파일 해시로 캐시; 첫 분석 수 초, 다음부터 즉시). views 없이 부르면 요약: 템포·박자 판정과 구간표(인트로/본편/빌드업/드롭/브레이크/아웃트로, 시작·끝 박·편집기 초·타일, 신뢰도, LUFS·저음·밀도, 이 레벨의 이펙트 밀도). views: section(구간표), energy(박마다 LUFS 근사·RMS·onset 밀도·변화량·저/중/고 dB; beats를 주면 step 박마다, 아니면 마디마다), bands(저음 20–150Hz·중음·고음 5k+의 가장 센 박, 강한 타격, 음역이 들어오는 곳), onsets(강한 소리마다 박·타일·가장 가까운 타일과 정박에서의 어긋남 ms·박 분할 격자·세기·음역), sync(16박 창마다 소리와 타일의 어긋남, 확인할 구간, offset 제안, BPM 흐름). 연출은 드롭 시작·음역이 들어오는 박·강한 onset에 맞춘다. json=true면 기계용 JSON.',
+    description: '곡 분석(캐시): views 없이 요약(템포·구간표·LUFS), views로 section·energy·bands·onsets·sync. 연출은 드롭 시작·음역이 들어오는 박·강한 onset에 맞춘다. 박자 어긋남이 나오면 연출 전에 사용자에게 알린다. 뷰 설명: vfx_help topic="analyze".',
     props: {
       level: LEVEL, views: { type: 'array', items: { type: 'string', enum: AUDIO_VIEWS }, description: '보고 싶은 표 (없으면 요약)' },
-      beats: BEATS, step: { type: 'number', description: 'energy 간격(박): 0.25, 0.5, 1, 2, 4 (기본 1)' },
-      min: { type: 'number', description: 'onsets 최소 세기 0~1+ (기본 0.15; 센 것만은 0.4)' }, limit: { type: 'number', description: '표 줄 수' },
-      json: { type: 'boolean', description: '사람용 표 대신 JSON' }, no_cache: { type: 'boolean', description: '캐시 무시하고 다시 분석' },
+      beats: BEATS, step: { type: 'number', description: 'energy 간격 박 (기본 1)' },
+      min: { type: 'number', description: 'onsets 최소 세기 (기본 0.15)' }, limit: { type: 'number', description: '표 줄 수' },
+      json: { type: 'boolean', description: 'JSON으로' }, no_cache: { type: 'boolean', description: '다시 분석' },
     }, required: ['level'],
   },
   audio_image: {
-    description: '곡 분석 그림(PNG): 구간 띠, 멜 스펙트로그램, 저/중/고 음역 곡선, LUFS 곡선과 onset 밀도, 박자 검사(16박 창의 어긋남), 박·마디 눈금과 박 번호·타일 번호. 아무것도 안 주면 곡 전체, section이면 그 구간 확대(번호 1부터, 또는 "drop"·"drop2"·"buildup" 처럼 이름+순번), beats면 그 박 구간 확대.',
+    description: '곡 분석 그림(PNG: 구간 띠·스펙트로그램·음역·LUFS·박자 검사·박/타일 눈금). 없으면 곡 전체, section이나 beats면 그 부분 확대.',
     props: {
-      level: LEVEL, section: { type: 'string', description: '구간 번호("3") 또는 이름("drop2" = 두 번째 드롭, "drop" = 모든 드롭(최대 4장), 한글 "드롭2"도 됨)' }, beats: BEATS,
-      width: { type: 'number', description: '가로 픽셀 400~4000 (기본: 전체 2400, 확대 1600)' },
+      level: LEVEL, section: { type: 'string', description: '구간 번호 "3" 또는 이름 "drop2"("drop" = 모든 드롭)' }, beats: BEATS,
+      width: { type: 'number', description: '가로 픽셀 400~4000' },
     }, required: ['level'],
   },
 };
