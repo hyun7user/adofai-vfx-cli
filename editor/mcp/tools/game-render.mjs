@@ -1,4 +1,4 @@
-// game_render internals: the mod captures frames of the PACL2 timeline and encodes them with ffmpeg (from Shotcut).
+// game_render internals: the mod captures frames of the PACL2 timeline and encodes them with ffmpeg (found by cli/ffmpeg.ts).
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
@@ -7,15 +7,10 @@ import { decodePng, encodePng, sheet } from '../png.mjs';
 import { STUDY, IMG, textResult } from '../lib/common.mjs';
 import { loadCore } from '../lib/core.mjs';
 import { GameError, bridge, needFt, g2e, toGame, where, describe, f3, widthArg } from '../lib/bridge.mjs';
+import { findFfmpeg, findFfprobe, ffmpegMissingText } from '../../cli/ffmpeg.ts';
 
-// ---- video render helpers (ffmpeg from Shotcut)
-export function findFfmpeg() {
-  const cands = [process.env.VFX_FFMPEG,
-    'C:/Program Files/Shotcut/ffmpeg.exe', 'C:/Program Files (x86)/Shotcut/ffmpeg.exe',
-    process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs', 'Shotcut', 'ffmpeg.exe'),
-    ...(process.env.PATH || '').split(path.delimiter).map((d) => d && path.join(d, 'ffmpeg.exe'))].filter(Boolean);
-  return cands.find((c) => { try { return fs.statSync(c).isFile(); } catch { return false; } }) || null;
-}
+// ---- video render helpers. findFfmpeg / findFfprobe: one search list with the song analysis (cli/ffmpeg.ts)
+export { findFfmpeg, findFfprobe, ffmpegMissingText };
 /** run a program (no shell); resolves {code, out: Buffer, err: string}. onLine gets stdout lines (ffmpeg -progress) */
 export function runExe(exe, args, opts = {}) {
   return new Promise((res) => {
@@ -157,8 +152,9 @@ async function estimateRender(ffprobe, base, n, step, g0, q, report, sample) {
 export async function gameRender(a, st, m, ctx) {
   const text = textResult;
   const ff = findFfmpeg();
-  if (!ff) throw new GameError('ffmpeg를 찾지 못했습니다. Shotcut(https://shotcut.org)을 설치하거나, ffmpeg.exe 경로를 환경 변수 VFX_FFMPEG에 넣으세요. 찾은 곳: C:\\Program Files\\Shotcut, %LOCALAPPDATA%\\Programs\\Shotcut, PATH.');
-  const ffprobe = path.join(path.dirname(ff), 'ffprobe.exe');
+  if (!ff) throw new GameError(ffmpegMissingText());
+  const ffprobe = findFfprobe(ff);
+  if (!ffprobe) throw new GameError(`ffprobe를 찾지 못했습니다(ffmpeg 옆에 있어야 합니다: ${path.dirname(ff)}). ffmpeg를 ffprobe가 함께 든 배포판으로 설치하세요(winget install Gyan.FFmpeg 등).`);
   if (a.from == null || a.to == null) throw new GameError('from, to가 필요합니다(unit 기본 editor).');
   const unit = a.unit || 'editor';
   if (!['editor', 'game', 'beat', 'tile'].includes(unit)) throw new GameError('unit은 editor, game, beat, tile 중 하나');

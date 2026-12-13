@@ -19,7 +19,7 @@
 - 초안 여러 개 비교 `game_compare_clips` 는 pipeline 주제.
 
 ## 영상 game_render
-- 구간을 영상으로 만든다(곡 소리 포함). PACL2 타임라인을 한 프레임씩 옮겨 다 그려진 것을 확인하고 찍어 ffmpeg(Shotcut 것)로 넘긴다. from·to, unit(기본 editor = vfx_show 시간 열; game·beat·tile).
+- 구간을 영상으로 만든다(곡 소리 포함). PACL2 타임라인을 한 프레임씩 옮겨 다 그려진 것을 확인하고 찍어 ffmpeg로 넘긴다(ffmpeg 필요: VFX_FFMPEG → PATH → winget·scoop·choco 설치 폴더 순으로 찾고, 없으면 설치 명령을 알려 준다). from·to, unit(기본 editor = vfx_show 시간 열; game·beat·tile).
 - mode:
   - `hq` 고화질(기본): H.264 CRF 18 preset slow + AAC .mp4. Grain 같은 노이즈 필터가 있으면 매우 커진다.
   - `lossless` 무손실(보관용): FFV1 RGB + FLAC .mkv, 찍은 화면과 바이트까지 같음, 1080p60 에서 분당 6~8 GB. 사용자가 원할 때만.

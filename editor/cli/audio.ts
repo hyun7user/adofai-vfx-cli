@@ -1,4 +1,4 @@
-// Node side of the song analysis: find ffmpeg (Shotcut's copy first, then PATH), decode the level's song to mono
+// Node side of the song analysis: find ffmpeg (cli/ffmpeg.ts), decode the level's song to mono
 // float PCM, cache the audio features per song file (sha1 of the bytes), write PNG pictures.
 // The analysis itself is src/core/audio.ts (pure TypeScript, no packages).
 import fs from 'node:fs';
@@ -10,28 +10,12 @@ import { computeFeatures, AUDIO_VERSION, SR } from '../src/core/audio.ts';
 import type { Features } from '../src/core/audio.ts';
 import { encodePng } from './png.ts';
 import { envNum } from './envnum.ts';
+import { findFfmpeg, ffmpegMissing } from './ffmpeg.ts';
 
 // ------------------------------------------------------------------ ffmpeg
 
-let ffCache: string | null | undefined;
-export function ffmpegCandidates(): string[] {
-  const c: string[] = [];
-  if (process.env.VFX_FFMPEG) c.push(process.env.VFX_FFMPEG);
-  if (process.platform === 'win32') {
-    for (const root of [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs'), 'C:\\Program Files', 'D:\\Program Files'])
-      if (root) c.push(path.join(root, 'Shotcut', 'ffmpeg.exe'));
-  } else if (process.platform === 'darwin') c.push('/Applications/Shotcut.app/Contents/MacOS/ffmpeg');
-  else c.push('/usr/share/shotcut/ffmpeg', '/opt/shotcut/ffmpeg');
-  return [...new Set(c)];
-}
-/** path of a working ffmpeg, or null. Only a found ffmpeg is remembered (and re-checked), so a long-lived caller
- *  (the MCP server's worker) notices an ffmpeg installed or removed after its first call. */
-export function findFfmpeg(): string | null {
-  if (ffCache && (ffCache === 'ffmpeg' || fs.existsSync(ffCache))) return ffCache;
-  for (const p of ffmpegCandidates()) if (fs.existsSync(p)) return (ffCache = p);
-  const r = spawnSync('ffmpeg', ['-hide_banner', '-version'], { windowsHide: true, encoding: 'utf8' });
-  return (ffCache = !r.error && r.status === 0 ? 'ffmpeg' : null);
-}
+// one search list for every caller (cli/ffmpeg.ts); re-exported for the tests and older imports
+export { findFfmpeg, ffmpegCandidates } from './ffmpeg.ts';
 
 export class AudioError extends Error { hint: string; constructor(m: string, hint = '') { super(m); this.hint = hint; } }
 
@@ -42,7 +26,7 @@ export class AudioError extends Error { hint: string; constructor(m: string, hin
 const DECODE_TIMEOUT_MS = envNum('VFX_FFMPEG_TIMEOUT_MS', 240_000, 1_000, 3_600_000);   // 1 s … 1 h
 export function decodeAudio(file: string, sr = SR): { mono: Float32Array; channels: Float32Array[] } {
   const ff = findFfmpeg();
-  if (!ff) throw new AudioError('ffmpeg를 찾지 못했습니다', 'Shotcut을 설치하거나(그 안의 ffmpeg.exe를 씀) ffmpeg를 PATH에 넣으세요. 다른 위치면 환경 변수 VFX_FFMPEG=<ffmpeg 경로>.');
+  if (!ff) { const m = ffmpegMissing(); throw new AudioError(m.message, m.hint); }
   const r = spawnSync(ff, ['-nostdin', '-hide_banner', '-v', 'info', '-i', file, '-vn', '-map', '0:a:0', '-ac', '2', '-ar', String(sr), '-f', 'f32le', 'pipe:1'],
     { windowsHide: true, maxBuffer: 1 << 30, timeout: DECODE_TIMEOUT_MS });
   if ((r.error as any)?.code === 'ETIMEDOUT') throw new AudioError(`ffmpeg가 ${Math.round(DECODE_TIMEOUT_MS / 1000)}초 안에 곡을 읽지 못해 멈췄습니다: ${path.basename(file)}`, '곡 파일이 있는 드라이브가 응답하는지, 파일이 깨지지 않았는지 확인하세요.');

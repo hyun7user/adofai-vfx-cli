@@ -1,7 +1,7 @@
 // Merge and side-by-side tools:
 //   vfx_merge          `vfx merge` (draft range -> base level through one vfx batch: dry run, validation, backup, history)
 //   game_compare_clips the same beat range rendered in the game for each level (game_render, one after another with game_open),
-//                      numbered + labelled (PNG overlay, the Shotcut ffmpeg has no drawtext), stacked into one mp4 (hstack /
+//                      numbered + labelled (PNG overlay: some ffmpeg builds have no drawtext), stacked into one mp4 (hstack /
 //                      xstack grid) + a frame-strip grid PNG (rows = levels, columns = the same moments).
 // composeClips() / stripGrid() need only ffmpeg (no game): editor/mcp/test-compare.mjs tests them on small fake videos.
 import fs from 'node:fs';
@@ -12,12 +12,18 @@ import { LEVEL, DRY, FORCE, lvl, flag, opt, STUDY, IMG, textResult } from '../li
 import { runVfx } from '../lib/vfx-runner.mjs';
 import { GameError, bridge, status, editorState, samePath, f3 } from '../lib/bridge.mjs';
 import { encodePng, decodePng, blank, label, sheet } from '../png.mjs';
-import { gameRender, findFfmpeg, runExe, splitPngs } from './game-render.mjs';
+import { gameRender, findFfmpeg, findFfprobe, ffmpegMissingText, runExe, splitPngs } from './game-render.mjs';
 
 const even = (x) => Math.max(2, Math.round(x / 2) * 2);
 /** label text the PNG font can draw (digits, A-Z, a few signs); anything else becomes '?' in label() */
 const asciiLabel = (s) => String(s ?? '').normalize('NFKD').replace(/[^\x20-\x7e]/g, '?').slice(0, 40);
 
+/** ffprobe beside ff (or on the search list); a clear error instead of a failing spawn */
+function probeFor(ff) {
+  const p = findFfprobe(ff);
+  if (!p) throw new GameError(`ffprobe를 찾지 못했습니다(ffmpeg 옆에 있어야 합니다: ${path.dirname(ff)})`);
+  return p;
+}
 async function probeDuration(ffprobe, file) {
   const r = await runExe(ffprobe, ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]);
   return parseFloat(String(r.out).trim()) || 0;
@@ -40,7 +46,7 @@ export function gridOf(n, layout) {
 export async function composeClips({ ff, clips, labels = [], out, layout = 'auto', cellW = 640, crf = 20, preset = 'veryfast' }) {
   if (!ff) throw new GameError('ffmpeg가 없습니다');
   if (!clips?.length) throw new GameError('합칠 조각이 없습니다');
-  const ffprobe = path.join(path.dirname(ff), path.basename(ff).replace(/ffmpeg/i, 'ffprobe'));
+  const ffprobe = probeFor(ff);
   const n = clips.length, W = even(cellW), H = even(cellW * 9 / 16), { cols, rows } = gridOf(n, layout);
   const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), 'vfx-compare-'));
   try {
@@ -83,7 +89,7 @@ export async function composeClips({ ff, clips, labels = [], out, layout = 'auto
  * rows = clips. cellLabels(i, j, frac) gives each cell's text. Returns {png: Buffer, cols, rows, fracs}.
  */
 export async function stripGrid({ ff, clips, count = 6, cellW = 320, cellLabels = (i, j) => `${i + 1}`, at = null }) {
-  const ffprobe = path.join(path.dirname(ff), path.basename(ff).replace(/ffmpeg/i, 'ffprobe'));
+  const ffprobe = probeFor(ff);
   // at: 고른 순간(클립 길이 비율 0..1 목록, 최대 12). 없으면 count 개를 고르게
   const k = at ? at.length : Math.max(1, Math.min(12, Math.round(count))), fracs = at ? at.slice(0, 12) : Array.from({ length: k }, (_, j) => (j + 0.5) / k);
   const imgs = [], tags = [];
@@ -104,7 +110,7 @@ function parseBeats(s) {
 
 async function compareClips(a, ctx) {
   const ff = findFfmpeg();
-  if (!ff) throw new GameError('ffmpeg를 찾지 못했습니다. Shotcut을 설치하거나 VFX_FFMPEG에 ffmpeg.exe 경로를 넣으세요.');
+  if (!ff) throw new GameError(ffmpegMissingText());
   const levels = (Array.isArray(a.levels) ? a.levels : []).map((p) => path.resolve(String(p)));
   if (levels.length < 1 || levels.length > 9) throw new GameError('levels는 레벨 경로 1~9개 배열입니다 (하나면 번호 붙은 결과 영상 + 프레임 띠).');
   for (const p of levels) if (!fs.existsSync(p)) throw new GameError(`레벨 파일이 없습니다: ${p}`);

@@ -6,14 +6,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { composeClips, stripGrid, gridOf } from './tools/compare.mjs';
-import { findFfmpeg, runExe, splitPngs } from './tools/game-render.mjs';
+import { findFfmpeg, findFfprobe, runExe, splitPngs } from './tools/game-render.mjs';
 import { decodePng } from './png.mjs';
 
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 const ff = findFfmpeg();
 if (!ff) { console.log('skip: ffmpeg 없음'); process.exit(0); }
-const ffprobe = path.join(path.dirname(ff), 'ffprobe.exe');
+const ffprobe = findFfprobe(ff);
+if (!ffprobe) { console.log('skip: ffprobe 없음'); process.exit(0); }
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vfx-test-compare-'));
 const probe = async (f) => JSON.parse(String((await runExe(ffprobe, ['-v', 'error', '-show_entries', 'stream=codec_type,width,height,nb_frames:format=duration', '-of', 'json', f])).out));
 const frameAt = async (f, t) => decodePng(splitPngs((await runExe(ff, ['-v', 'error', '-ss', String(t), '-i', f, '-frames:v', '1', '-pix_fmt', 'rgb24', '-f', 'image2pipe', '-vcodec', 'png', '-'])).out)[0]);

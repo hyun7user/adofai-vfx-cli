@@ -191,7 +191,7 @@ let songSections: Float32Array;
 
 // ------------------------------------------------------------------ 6) CLI with ffmpeg
 const ff = findFfmpeg();
-if (!ff) console.log('skip CLI tests: no ffmpeg (Shotcut or PATH)');
+if (!ff) console.log('skip CLI tests: no ffmpeg (see cli/ffmpeg.ts for where it is looked for)');
 else {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vfxaudio-'));
   const cacheDir = path.join(tmp, 'cache');

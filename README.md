@@ -30,7 +30,7 @@
 
 **CLI**
 - Node.js 23.6 이상(TypeScript를 그대로 실행합니다. npm 패키지는 필요 없습니다).
-- 곡 분석(`vfx audio`, `chart_profile --with-audio`)을 쓰려면 ffmpeg가 PATH에 있어야 합니다.
+- 곡 분석(`vfx audio`, `chart_profile --with-audio`)에는 ffmpeg가 필요합니다(아래 **ffmpeg**).
 
 ```powershell
 cd editor
@@ -38,6 +38,12 @@ node cli/vfx.ts help
 ```
 
 `node tools/build.mjs`로 `dist/`를 만들면 `node dist/vfx.mjs`로도 실행할 수 있습니다.
+
+**ffmpeg(선택)** — 곡 분석(`vfx audio`·`audio_analyze`·`chart_profile --with-audio`에서 곡 디코딩), `game_render` 영상, `game_compare_clips` 비교 영상에만 씁니다. 이 기능을 쓰지 않으면 없어도 됩니다.
+- Windows: `winget install Gyan.FFmpeg` · `scoop install ffmpeg` · `choco install ffmpeg` 중 하나, 또는 [ffmpeg.org 다운로드 페이지](https://ffmpeg.org/download.html)에서 직접 받기
+- macOS: `brew install ffmpeg` · Linux: `sudo apt install ffmpeg`(또는 배포판의 패키지 관리자)
+- 설치 뒤 새 터미널에서 `ffmpeg -version`이 나오면 됩니다. 도구는 `VFX_FFMPEG` → PATH → winget·scoop·choco 설치 폴더 → `C:\ffmpeg\bin` 순서로 찾으므로, PATH에 없어도 이 위치면 잡힙니다.
+- 다른 곳에 두었으면 환경 변수 `VFX_FFMPEG`에 ffmpeg 실행 파일 경로를 줍니다. `ffprobe`는 ffmpeg와 같은 폴더에 있어야 합니다(위 설치 방법은 모두 함께 깝니다).
 
 **모드(선택)** — 게임 화면 확인이 필요할 때만
 - 얼불춤(Steam), Unity Mod Manager, **PACL2**, **JALib**을 각자의 배포처에서 따로 설치합니다. 이 저장소에는 이들의 파일이 없고, 앞으로도 넣지 않습니다.
@@ -63,7 +69,7 @@ node cli/vfx.ts help
 
 - 환경 변수(모두 선택):
   - `VFX_GAME_DIR`: 게임 폴더. 기본은 Steam 기본 폴더이고, 다른 Steam 라이브러리에 깔았으면 꼭 줍니다(`game_*` 도구가 `Mods/VfxBridge/bridge.json`을 여기서 찾습니다).
-  - `VFX_FFMPEG`: ffmpeg.exe 경로(`game_render`·`game_compare_clips`·곡 분석). 없으면 PATH와 Shotcut 설치 폴더에서 찾습니다.
+  - `VFX_FFMPEG`: ffmpeg 실행 파일 경로(`game_render`·`game_compare_clips`·곡 분석). 없으면 위 **ffmpeg** 순서대로 찾습니다.
 - `game_*` 도구는 게임이 켜져 있고 UMM에서 PACL2와 VfxBridge가 켜져 있어야 동작합니다. 나머지 도구는 게임 없이 됩니다. `game_status`의 "선택한 타일"은 VfxBridge 0.2.0 이상에서 나옵니다.
 - 도구 설명은 짧게 두고, 절차·좌표·옵션·결과 필드는 `vfx_help`에 주제별로 있습니다(`topic` 없이 부르면 주제 목록).
 - 맵 분석 DB(`vfx db`), 룩·강조 생성(`vfx looks`·`vfx accents`), 웹 미리보기는 들어 있지 않습니다. CLI에서 그 명령을 부르면 안내만 하고 끝납니다.

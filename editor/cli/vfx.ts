@@ -2085,7 +2085,7 @@ const HELP = `vfx — ADOFAI 이펙트 편집 명령줄 도구 (편집기와 같
                                               옵션 없이 = 요약(구간표·박자 판정). --step 0.5 (반 박) · --min 0.4 (센 onset만)
                                               --png 는 전체 그림(--beats 면 그 구간 확대). --zoom 3|drop2|드롭 은 그 구간 확대만
                                               (하나면 --png 경로에, 여럿이면 <이름>-s3-drop.png; drop = 모든 드롭, all = 전체 + 모든 구간).
-                                              ffmpeg(Shotcut 것 우선)로 디코딩, 결과는 곡 파일 해시로 캐시(--no-cache)
+                                              ffmpeg로 디코딩(없으면 설치 안내), 결과는 곡 파일 해시로 캐시(--no-cache)
   vfx chart_profile <레벨> [--beats a-b] [--step 16 | --by section] [--with-audio] [--fast 100] [--min-run 4] [--dup 25] [--turn 135] [--events]
                                               차트(타일)를 창마다 요약(읽기만): 초당 누름·최소 간격·연타·동타·미드스핀·트위리·SetSpeed 위치·
                                               진행 방향과 꺾임·트랙 범위·칠 타일이 카메라 시야 밖인 곳(state_at 과 같은 카메라 계산).

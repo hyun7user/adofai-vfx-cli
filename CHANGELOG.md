@@ -2,6 +2,10 @@
 
 모드(VfxBridge) 버전은 UMM이 받는 숫자 형식(`0.2.0`)만 쓴다. 저장소 버전은 `editor/package.json`이다.
 
+## 다음 판(미발행)
+
+- ffmpeg 찾기를 한 곳(`editor/cli/ffmpeg.ts`)으로 모았다. 곡 분석·`game_render`·`game_compare_clips`가 같은 순서로 찾는다: `VFX_FFMPEG` → PATH → winget·scoop·choco 설치 폴더 → `C:\ffmpeg\bin` → Shotcut 폴더. 못 찾으면 설치 명령(`winget install Gyan.FFmpeg` 등)을 알려 주고, README에 ffmpeg 설치 방법을 적었다.
+
 ## 0.1.0-beta.4
 
 **MCP 서버**
